@@ -77,25 +77,72 @@ section.prog h2{font-size:22px;margin:0 0 4px}
 .track{display:block;float:right;width:30%;height:12px;margin-top:6px;background:#e8e8e4;border-radius:6px;overflow:hidden}
 .track i{display:block;height:100%;background:#1f4fe0}
 .hint{font-size:14px;opacity:.8}
-@media(max-width:620px){h1{font-size:28px}.ttl,.score{float:none}.score{margin-top:8px}.chip{margin:0 6px 4px 0}.opt{width:33.333%}.fig{width:86px}.pr .nm{width:75%}.track{clear:both;float:none;width:100%}.vq{font-size:19px}}
+.chip.met{background:#138a3e}
+.roundbar{background:#fff7d1;border-bottom:2px solid #f0dc8a;padding:8px 16px}
+.roundbar .in{max-width:980px;margin:0 auto;overflow:hidden;color:#141414}
+#rn{float:left;font-weight:700;font-size:16px;margin-right:14px;line-height:22px}
+#dots{float:left;line-height:22px}
+#dots i{display:inline-block;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #c9b85e;margin:0 3px 0 0;vertical-align:middle}
+#dots i.y{background:#138a3e;border-color:#138a3e}
+#dots i.n{background:#ff9a8f;border-color:#d42a1e}
+#dots i.cur{border-color:#1f4fe0;border-width:3px}
+#gear{float:right;background:none;border:0;color:#141414;font-size:15px;text-decoration:underline;cursor:pointer;min-height:30px;padding:0}
+.settings{display:none;background:#f3f3f1;background:var(--soft);border-radius:14px;padding:12px 14px 4px;margin-bottom:14px}
+.settings.open{display:block}
+.settings input{min-height:44px;border:2px solid #d9d9d4;border-radius:10px;padding:6px 10px;width:12em;background:#fff;color:#141414}
+.again{display:inline-block;background:#fff0c2;color:#6a4b00;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:500;margin-top:4px}
+.gain{display:inline-block;background:#ffd23f;color:#141414;border-radius:999px;padding:4px 14px;font-weight:700;margin:2px 6px 6px 0}
+.soft{opacity:.85;font-size:15px}
+.sum{text-align:center;background:#fff7d1;border-radius:20px;padding:22px 16px;color:#141414}
+.sum h2{font-size:30px;margin:4px 0 8px}
+.sum ul{display:inline-block;text-align:left;margin:0 0 6px}
+.lead{font-size:19px}
+.bigstars span{font-size:64px;line-height:1;color:#ddd3a6;margin:0 4px}
+.bigstars span.on{color:#f5b301;text-shadow:0 2px 0 #c48a00}
+.pop{-webkit-animation:pop .45s ease-out;animation:pop .45s ease-out}
+@-webkit-keyframes pop{0%{-webkit-transform:scale(.4);opacity:0}70%{-webkit-transform:scale(1.12)}100%{-webkit-transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+#cf{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:50}
+#cf i{position:absolute;top:-20px;border-radius:2px;-webkit-animation:fall 2.6s ease-in forwards;animation:fall 2.6s ease-in forwards}
+@-webkit-keyframes fall{0%{-webkit-transform:translateY(0) rotate(0)}100%{-webkit-transform:translateY(110vh) rotate(540deg)}}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}}
+.md{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#e3e3df;border:2px solid #c9c9c4}
+.md.gold{background:#f5b301;border-color:#b98500}.md.silver{background:#c9ced6;border-color:#8c939e}.md.bronze{background:#d08a4b;border-color:#94592a}.md.learn{background:#fff;border-color:#9a9a95}
+.book{overflow:hidden;margin:8px -4px 10px}
+.stk{float:left;width:96px;margin:4px;padding:8px 4px;border-radius:14px;background:#fff7d1;color:#141414;text-align:center;font-size:13px;line-height:1.2}
+.stk .em{display:block;font-size:38px;line-height:1.2;margin-bottom:2px}
+.stk.lock{background:#f3f3f1;background:var(--soft);color:inherit;border:2px dashed #c9c9c4}
+.stk.dim{opacity:.6}
+@media(max-width:620px){h1{font-size:28px}.ttl,.score{float:none}.score{margin-top:8px}.chip{margin:0 6px 4px 0}.opt{width:33.333%}.fig{width:86px}.pr .nm{width:75%}.track{clear:both;float:none;width:100%}.vq{font-size:19px}#rn{float:none;display:block}#dots i{width:15px;height:15px}.bigstars span{font-size:52px}.stk{width:30%;margin:1.5%}.bar span{display:block;margin-right:0}.bar select{width:100%}}
 </style>
 </head>
 <body>
 <header><div class="top">
   <div class="ttl"><h1>11+ puzzle practice</h1><p>Shape, word and number puzzles · a fresh one every time</p></div>
-  <div class="score"><span class="chip" id="sc">Score 0 / 0</span><span class="chip" id="st">Streak 0</span></div>
+  <div class="score"><span class="chip" id="stars">★ 0</span><span class="chip" id="days">🔥 0 days</span><span class="chip" id="today">Today 0 / 10</span></div>
 </div></header>
+<div class="roundbar"><div class="in"><span id="rn">Puzzle 1 of 10</span><span id="dots"></span><button id="gear" type="button" aria-expanded="false" aria-controls="settings">Grown-up settings</button></div></div>
+<div id="cf" aria-hidden="true"></div>
 <main>
-  <div class="bar">
-    <span><label for="pick">Practise</label><select id="pick"></select></span>
-    <span><label for="lvl">Word and number difficulty</label><select id="lvl"><option value="auto">Automatic</option><option value="1">Easier</option><option value="2">Medium</option><option value="3">Harder</option></select></span>
+  <div class="settings" id="settings">
+    <div class="bar">
+      <span><label for="pick">Practise</label><select id="pick"></select></span>
+      <span><label for="lvl">Word and number difficulty</label><select id="lvl"><option value="auto">Automatic</option><option value="1">Easier</option><option value="2">Medium</option><option value="3">Harder</option></select></span>
+      <span><label for="nm">Name for "well done"</label><input id="nm" type="text" maxlength="20" autocomplete="off" placeholder="optional"></span>
+    </div>
+    <p class="hint">Types that go wrong more often come up more often, and a missed type comes back three puzzles later. On automatic, word and number puzzles get harder after three right in a row and easier after a mistake. Everything is saved on this device only.</p>
+    <button class="btn ghost" id="reset" type="button">Reset progress</button>
   </div>
   <div id="qa"></div>
   <section class="prog">
+    <h2>My sticker book</h2>
+    <p class="hint" id="bookn"></p>
+    <div class="book" id="book"></div>
+  </section>
+  <section class="prog">
     <h2>How each type is going</h2>
-    <p class="hint">Types you get wrong more often come up more often. On automatic, word and number puzzles get harder after three right in a row and easier after a mistake. Progress is saved on this device only.</p>
+    <p class="hint">Each type earns a medal from your last 10 tries: bronze, silver, then gold. Word and number gold also needs the harder level. Every right answer is a star, with 2 bonus stars for every 5 in a row. Do 10 puzzles a day to keep your 🔥 going.</p>
     <div id="pg"></div>
-    <button class="btn ghost" id="reset" type="button">Reset progress</button>
   </section>
 </main>
 <script>

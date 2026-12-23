@@ -77,25 +77,72 @@ section.prog h2{font-size:22px;margin:0 0 4px}
 .track{display:block;float:right;width:30%;height:12px;margin-top:6px;background:#e8e8e4;border-radius:6px;overflow:hidden}
 .track i{display:block;height:100%;background:#1f4fe0}
 .hint{font-size:14px;opacity:.8}
-@media(max-width:620px){h1{font-size:28px}.ttl,.score{float:none}.score{margin-top:8px}.chip{margin:0 6px 4px 0}.opt{width:33.333%}.fig{width:86px}.pr .nm{width:75%}.track{clear:both;float:none;width:100%}.vq{font-size:19px}}
+.chip.met{background:#138a3e}
+.roundbar{background:#fff7d1;border-bottom:2px solid #f0dc8a;padding:8px 16px}
+.roundbar .in{max-width:980px;margin:0 auto;overflow:hidden;color:#141414}
+#rn{float:left;font-weight:700;font-size:16px;margin-right:14px;line-height:22px}
+#dots{float:left;line-height:22px}
+#dots i{display:inline-block;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #c9b85e;margin:0 3px 0 0;vertical-align:middle}
+#dots i.y{background:#138a3e;border-color:#138a3e}
+#dots i.n{background:#ff9a8f;border-color:#d42a1e}
+#dots i.cur{border-color:#1f4fe0;border-width:3px}
+#gear{float:right;background:none;border:0;color:#141414;font-size:15px;text-decoration:underline;cursor:pointer;min-height:30px;padding:0}
+.settings{display:none;background:#f3f3f1;background:var(--soft);border-radius:14px;padding:12px 14px 4px;margin-bottom:14px}
+.settings.open{display:block}
+.settings input{min-height:44px;border:2px solid #d9d9d4;border-radius:10px;padding:6px 10px;width:12em;background:#fff;color:#141414}
+.again{display:inline-block;background:#fff0c2;color:#6a4b00;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:500;margin-top:4px}
+.gain{display:inline-block;background:#ffd23f;color:#141414;border-radius:999px;padding:4px 14px;font-weight:700;margin:2px 6px 6px 0}
+.soft{opacity:.85;font-size:15px}
+.sum{text-align:center;background:#fff7d1;border-radius:20px;padding:22px 16px;color:#141414}
+.sum h2{font-size:30px;margin:4px 0 8px}
+.sum ul{display:inline-block;text-align:left;margin:0 0 6px}
+.lead{font-size:19px}
+.bigstars span{font-size:64px;line-height:1;color:#ddd3a6;margin:0 4px}
+.bigstars span.on{color:#f5b301;text-shadow:0 2px 0 #c48a00}
+.pop{-webkit-animation:pop .45s ease-out;animation:pop .45s ease-out}
+@-webkit-keyframes pop{0%{-webkit-transform:scale(.4);opacity:0}70%{-webkit-transform:scale(1.12)}100%{-webkit-transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+#cf{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:50}
+#cf i{position:absolute;top:-20px;border-radius:2px;-webkit-animation:fall 2.6s ease-in forwards;animation:fall 2.6s ease-in forwards}
+@-webkit-keyframes fall{0%{-webkit-transform:translateY(0) rotate(0)}100%{-webkit-transform:translateY(110vh) rotate(540deg)}}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}}
+.md{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#e3e3df;border:2px solid #c9c9c4}
+.md.gold{background:#f5b301;border-color:#b98500}.md.silver{background:#c9ced6;border-color:#8c939e}.md.bronze{background:#d08a4b;border-color:#94592a}.md.learn{background:#fff;border-color:#9a9a95}
+.book{overflow:hidden;margin:8px -4px 10px}
+.stk{float:left;width:96px;margin:4px;padding:8px 4px;border-radius:14px;background:#fff7d1;color:#141414;text-align:center;font-size:13px;line-height:1.2}
+.stk .em{display:block;font-size:38px;line-height:1.2;margin-bottom:2px}
+.stk.lock{background:#f3f3f1;background:var(--soft);color:inherit;border:2px dashed #c9c9c4}
+.stk.dim{opacity:.6}
+@media(max-width:620px){h1{font-size:28px}.ttl,.score{float:none}.score{margin-top:8px}.chip{margin:0 6px 4px 0}.opt{width:33.333%}.fig{width:86px}.pr .nm{width:75%}.track{clear:both;float:none;width:100%}.vq{font-size:19px}#rn{float:none;display:block}#dots i{width:15px;height:15px}.bigstars span{font-size:52px}.stk{width:30%;margin:1.5%}.bar span{display:block;margin-right:0}.bar select{width:100%}}
 </style>
 </head>
 <body>
 <header><div class="top">
   <div class="ttl"><h1>11+ puzzle practice</h1><p>Shape, word and number puzzles · a fresh one every time</p></div>
-  <div class="score"><span class="chip" id="sc">Score 0 / 0</span><span class="chip" id="st">Streak 0</span></div>
+  <div class="score"><span class="chip" id="stars">★ 0</span><span class="chip" id="days">🔥 0 days</span><span class="chip" id="today">Today 0 / 10</span></div>
 </div></header>
+<div class="roundbar"><div class="in"><span id="rn">Puzzle 1 of 10</span><span id="dots"></span><button id="gear" type="button" aria-expanded="false" aria-controls="settings">Grown-up settings</button></div></div>
+<div id="cf" aria-hidden="true"></div>
 <main>
-  <div class="bar">
-    <span><label for="pick">Practise</label><select id="pick"></select></span>
-    <span><label for="lvl">Word and number difficulty</label><select id="lvl"><option value="auto">Automatic</option><option value="1">Easier</option><option value="2">Medium</option><option value="3">Harder</option></select></span>
+  <div class="settings" id="settings">
+    <div class="bar">
+      <span><label for="pick">Practise</label><select id="pick"></select></span>
+      <span><label for="lvl">Word and number difficulty</label><select id="lvl"><option value="auto">Automatic</option><option value="1">Easier</option><option value="2">Medium</option><option value="3">Harder</option></select></span>
+      <span><label for="nm">Name for "well done"</label><input id="nm" type="text" maxlength="20" autocomplete="off" placeholder="optional"></span>
+    </div>
+    <p class="hint">Types that go wrong more often come up more often, and a missed type comes back three puzzles later. On automatic, word and number puzzles get harder after three right in a row and easier after a mistake. Everything is saved on this device only.</p>
+    <button class="btn ghost" id="reset" type="button">Reset progress</button>
   </div>
   <div id="qa"></div>
   <section class="prog">
+    <h2>My sticker book</h2>
+    <p class="hint" id="bookn"></p>
+    <div class="book" id="book"></div>
+  </section>
+  <section class="prog">
     <h2>How each type is going</h2>
-    <p class="hint">Types you get wrong more often come up more often. On automatic, word and number puzzles get harder after three right in a row and easier after a mistake. Progress is saved on this device only.</p>
+    <p class="hint">Each type earns a medal from your last 10 tries: bronze, silver, then gold. Word and number gold also needs the harder level. Every right answer is a star, with 2 bonus stars for every 5 in a row. Do 10 puzzles a day to keep your 🔥 going.</p>
     <div id="pg"></div>
-    <button class="btn ghost" id="reset" type="button">Reset progress</button>
   </section>
 </main>
 <script>
@@ -778,54 +825,75 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     return kind[0] === '+' ? v + kind[1] : kind[0] === '-' ? v - kind[1] : kind[0] === 'x' ? v * kind[1] : kind[0] === 'g' ? v + kind[1] + i * kind[2] : v;
   };
   var interleaved = function interleaved(lv) {
-    for (;;) {
-      var kinds = lv === 1 ? [['+', ri(1, 5)], ['+', ri(2, 6)]] : lv === 2 ? shuffle([['+', ri(2, 7)], pick([['-', ri(1, 4)], ['x', 2], ['+', ri(8, 12)]])]) : shuffle([pick([['x', 2], ['x', 3], ['g', 1, 1]]), pick([['-', ri(2, 6)], ['+', ri(3, 9)], ['g', 2, 2]])]);
-      var st = [ri(1, lv === 3 ? 6 : 12), ri(1, lv === 3 ? 20 : 15)];
-      if (kinds.some(function (k) {
-        return k[0] === '-';
-      })) st[kinds.findIndex(function (k) {
-        return k[0] === '-';
-      })] += ri(20, 35);
-      var n = ri(6, 8),
-        terms = [],
-        sub = [[st[0]], [st[1]]];
-      while (sub[0].length + sub[1].length < n + 1) {
-        for (var _i3 = 0, _arr2 = [0, 1]; _i3 < _arr2.length; _i3++) {
-          var j = _arr2[_i3];
-          var s = sub[j];
-          s.push(seqStep(kinds[j], s[s.length - 1], s.length - 1));
+    var _loop6 = function _loop6() {
+        var kinds = lv === 1 ? pick([[['+', ri(1, 5)], ['+', ri(2, 6)]], [['+', ri(2, 5)], ['c']], [['+', ri(2, 6)], ['-', ri(1, 3)]]]) : lv === 2 ? shuffle([['+', ri(2, 7)], pick([['-', ri(1, 4)], ['x', 2], ['+', ri(8, 12)], ['c']])]) : shuffle([pick([['x', 2], ['x', 3], ['g', 1, 1]]), pick([['-', ri(2, 6)], ['+', ri(3, 9)], ['g', 2, 2], ['x', 2]])]);
+        if (kinds[0][0] === 'x' && kinds[1][0] === 'x') return 0; // continue
+        var st = [ri(1, lv === 3 ? 6 : 12), ri(1, lv === 3 ? 20 : 15)];
+        kinds.forEach(function (k, j) {
+          if (k[0] === '-') st[j] += ri(20, 35);
+          if (k[0] === 'c') st[j] = ri(10, 50);
+        });
+        var n = ri(6, 8),
+          terms = [],
+          sub = [[st[0]], [st[1]]];
+        while (sub[0].length + sub[1].length < n + 1) {
+          for (var j = 0; j < 2; j++) {
+            var s = sub[j];
+            s.push(seqStep(kinds[j], s[s.length - 1], s.length - 1));
+          }
         }
-      }
-      for (var i = 0; i < n + 1; i++) terms.push(sub[i % 2][Math.floor(i / 2)]);
-      var ans = terms[n],
-        shown = terms.slice(0, n);
-      if (terms.some(function (t) {
-        return t < 0 || t > 400;
-      }) || new Set(shown).size < 4) continue;
-      var odd = shown.filter(function (_, i) {
-          return i % 2 === 0;
-        }),
-        even = shown.filter(function (_, i) {
-          return i % 2 === 1;
-        }),
-        nextIsOdd = n % 2 === 0;
-      return {
-        shown,
-        ans,
-        solution: "Two sequences take turns. 1st, 3rd, 5th\u2026 terms: ".concat(odd.join(', '), " (").concat(stepTxt(kinds[0]), "). 2nd, 4th, 6th\u2026 terms: ").concat(even.join(', '), " (").concat(stepTxt(kinds[1]), "). The next term belongs to the ").concat(nextIsOdd ? 'first' : 'second', " sequence, so it is <b>").concat(ans, "</b>.")
-      };
+        for (var i = 0; i < n + 1; i++) terms.push(sub[i % 2][Math.floor(i / 2)]);
+        if (terms.some(function (t) {
+          return t < 0 || t > 400;
+        }) || new Set(terms).size < 4) return 0; // continue
+        // From medium up, sometimes the gap is in the middle rather than at the end
+        var simple = kinds.every(function (k) {
+          return k[0] !== 'g';
+        });
+        var gap = lv >= 2 && simple && chance(.35) ? ri(3, n - 1) : n;
+        if (gap < n && Math.floor((n - gap % 2) / 2) + 1 < 4) gap = n; // keep three known terms in the gap's own sequence
+        var ans = terms[gap];
+        var show = terms.slice(0, gap === n ? n : n + 1).map(function (t, i) {
+          return i === gap ? '( ? )' : t;
+        });
+        if (gap === n) show.push('( ? )');
+        var odd = terms.filter(function (_, i) {
+            return i % 2 === 0 && i !== gap && i <= n;
+          }),
+          even = terms.filter(function (_, i) {
+            return i % 2 === 1 && i !== gap && i <= n;
+          }),
+          inFirst = gap % 2 === 0;
+        var known = terms.filter(function (_, i) {
+          return i !== gap && (gap !== n || i < n);
+        });
+        return {
+          v: {
+            shown: show,
+            ans,
+            known,
+            mid: gap !== n,
+            solution: "Two sequences take turns. 1st, 3rd, 5th\u2026 terms: ".concat(odd.join(', '), " (").concat(stepTxt(kinds[0]), "). 2nd, 4th, 6th\u2026 terms: ").concat(even.join(', '), " (").concat(stepTxt(kinds[1]), "). The missing number belongs to the ").concat(inFirst ? 'first' : 'second', " sequence, so it is <b>").concat(ans, "</b>.")
+          }
+        };
+      },
+      _ret5;
+    for (;;) {
+      _ret5 = _loop6();
+      if (_ret5 === 0) continue;
+      if (_ret5) return _ret5.v;
     }
   };
   var otherSeq = function otherSeq(lv) {
     for (;;) {
       var r = otherSeq1(lv);
       if (r.shown.every(function (v) {
-        return v >= 0;
+        return typeof v !== 'number' || v >= 0;
       }) && r.ans >= 0) return r;
     }
   };
   var otherSeq1 = function otherSeq1(lv) {
-    var t = pick(lv === 1 ? ['alt', 'grow', 'plain'] : lv === 2 ? ['alt', 'grow', 'square', 'tri'] : ['fib', 'mulinc', 'grow2', 'square']);
+    var t = pick(lv === 1 ? ['alt', 'grow', 'plain', 'double'] : lv === 2 ? ['alt', 'grow', 'square', 'tri', 'halve', 'altop'] : ['fib', 'mulinc', 'grow2', 'square', 'altop', 'cube']);
     var s = [],
       sol = '';
     if (t === 'plain') {
@@ -846,7 +914,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       sol = "The steps take turns: take away ".concat(_a2, ", then add ").concat(b, ".");
       if (chance(.5)) {
         s = [x];
-        for (var _i4 = 1; _i4 < 7; _i4++) s.push(s[_i4 - 1] + (_i4 % 2 ? _a2 : -b));
+        for (var _i3 = 1; _i3 < 7; _i3++) s.push(s[_i3 - 1] + (_i3 % 2 ? _a2 : -b));
         sol = "The steps take turns: add ".concat(_a2, ", then take away ").concat(b, ".");
       }
     }
@@ -855,7 +923,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         _d = pick([1, 2]),
         _down = chance(.35);
       s = [_down ? _a3 + 60 : _a3];
-      for (var _i5 = 1; _i5 < 6; _i5++) s.push(s[_i5 - 1] + (_down ? -1 : 1) * _d * _i5);
+      for (var _i4 = 1; _i4 < 6; _i4++) s.push(s[_i4 - 1] + (_down ? -1 : 1) * _d * _i4);
       sol = "The gaps ".concat(_down ? 'shrink the number by' : 'grow', ": ").concat([1, 2, 3, 4, 5].map(function (i) {
         return _d * i;
       }).join(', '), "\u2026 so next ").concat(_down ? 'take away' : 'add', " ").concat(_d * 6, ".");
@@ -863,7 +931,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     if (t === 'grow2') {
       var _a4 = ri(1, 5);
       s = [_a4];
-      for (var _i6 = 1; _i6 < 6; _i6++) s.push(s[_i6 - 1] + _i6 * _i6);
+      for (var _i5 = 1; _i5 < 6; _i5++) s.push(s[_i5 - 1] + _i5 * _i5);
       sol = 'The gaps are square numbers: 1, 4, 9, 16, 25… so next add 36.';
     }
     if (t === 'square') {
@@ -881,18 +949,47 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       var _a5 = ri(1, 6),
         _b = ri(2, 10);
       s = [_a5, _b];
-      for (var _i7 = 2; _i7 < 7; _i7++) s.push(s[_i7 - 1] + s[_i7 - 2]);
+      for (var _i6 = 2; _i6 < 7; _i6++) s.push(s[_i6 - 1] + s[_i6 - 2]);
       sol = 'Each number is the two before it added together.';
     }
     if (t === 'mulinc') {
       var _a6 = ri(1, 4);
       s = [_a6];
-      for (var _i8 = 1; _i8 < 6; _i8++) s.push(s[_i8 - 1] * _i8);
+      for (var _i7 = 1; _i7 < 6; _i7++) s.push(s[_i7 - 1] * _i7);
       sol = 'Multiply by 1, then 2, then 3, then 4… each time.';
+    }
+    if (t === 'double') {
+      var _a7 = ri(1, 5);
+      s = [_a7];
+      for (var _i8 = 1; _i8 < 6; _i8++) s.push(s[_i8 - 1] * 2);
+      sol = 'Double the number each time.';
+    }
+    if (t === 'halve') {
+      var m = pick([3, 5, 7, 1]);
+      s = [m * 64];
+      for (var _i9 = 1; _i9 < 6; _i9++) s.push(s[_i9 - 1] / 2);
+      sol = 'Halve the number each time.';
+    }
+    if (t === 'altop') {
+      var _a8 = ri(1, 4),
+        _m = pick([2, 3]),
+        _d2 = ri(1, 5);
+      s = [_a8];
+      for (var _i0 = 1; _i0 < 7; _i0++) s.push(_i0 % 2 ? s[_i0 - 1] * _m : s[_i0 - 1] + _d2);
+      sol = "The steps take turns: multiply by ".concat(_m, ", then add ").concat(_d2, ".");
+      if (s[6] > 500) {
+        s = [_a8];
+        for (var _i1 = 1; _i1 < 6; _i1++) s.push(_i1 % 2 ? s[_i1 - 1] * 2 : s[_i1 - 1] + _d2);
+        sol = "The steps take turns: multiply by 2, then add ".concat(_d2, ".");
+      }
+    }
+    if (t === 'cube') {
+      s = [1, 8, 27, 64, 125, 216];
+      sol = 'These are the cube numbers: 1×1×1, 2×2×2, 3×3×3…';
     }
     var ans = s[s.length - 1];
     return {
-      shown: s.slice(0, -1),
+      shown: s.slice(0, -1).concat(['( ? )']),
       ans,
       solution: sol + " The answer is <b>".concat(ans, "</b>.")
     };
@@ -944,15 +1041,48 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     };
   }; //GEN-END
   /* ===== Progress (this device only) ===== */
+  var dayStreak = function dayStreak() {
+    var d = new Date(),
+      n = 0;
+    if ((meta.days[dayKey(d)] || 0) < DAILY) d.setDate(d.getDate() - 1);
+    while ((meta.days[dayKey(d)] || 0) >= DAILY) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  };
+  var inPool = function inPool(r) {
+    var sel = $('pick').value;
+    return sel === 'all' || sel === r.id || sel === 'shapes' && !r.verbal || sel === 'words' && r.verbal;
+  };
   var chooseRule = function chooseRule() {
+    var _loop7 = function _loop7(k) {
+        if (retry[k].due <= sess.n) {
+          var r = RULES.filter(function (x) {
+            return x.id === retry[k].id;
+          })[0];
+          retry.splice(k, 1);
+          if (r && inPool(r)) return {
+            v: {
+              r,
+              again: true
+            }
+          };
+        }
+      },
+      _ret6;
+    for (var k = 0; k < retry.length; k++) {
+      _ret6 = _loop7(k);
+      if (_ret6) return _ret6.v;
+    }
     var sel = $('pick').value;
     var one = RULES.filter(function (r) {
       return r.id === sel;
     })[0];
-    if (one) return one;
-    var pool = RULES.filter(function (r) {
-      return sel === 'all' || (sel === 'shapes' ? !r.verbal : r.verbal);
-    });
+    if (one) return {
+      r: one
+    };
+    var pool = RULES.filter(inPool);
     if (pool.length > 1) pool = pool.filter(function (r) {
       return r.id !== last;
     });
@@ -966,9 +1096,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }, 0);
     for (var i = 0; i < pool.length; i++) {
       x -= w[i];
-      if (x <= 0) return pool[i];
+      if (x <= 0) return {
+        r: pool[i]
+      };
     }
-    return pool[pool.length - 1];
+    return {
+      r: pool[pool.length - 1]
+    };
   };
   var levelFor = function levelFor(r) {
     var v = $('lvl').value;
@@ -990,9 +1124,54 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       if (s.lv > 1) s.lv--;
     }
   };
+  /* Medal for a type, from the last 10 answers */
+  var medal = function medal(r) {
+    var s = stat(r.id),
+      h = s.h || '',
+      n = h.length,
+      c = h.split('').filter(function (x) {
+        return x === '1';
+      }).length;
+    if (n < 3) return {
+      k: 'new',
+      t: 'Just started'
+    };
+    if (n >= 8 && c >= 8 && (!r.verbal || (s.lv || 1) >= 3)) return {
+      k: 'gold',
+      t: 'Gold: mastered'
+    };
+    if (c >= 6) return {
+      k: 'silver',
+      t: 'Silver: strong'
+    };
+    if (c >= 4) return {
+      k: 'bronze',
+      t: 'Bronze: getting there'
+    };
+    return {
+      k: 'learn',
+      t: 'Still learning'
+    };
+  };
   /* ===== UI ===== */
-  var render = function render() {
-    var q = cur;
+  var header = function header() {
+    $('stars').textContent = '★ ' + meta.stars;
+    var ds = dayStreak();
+    $('days').textContent = ds ? '🔥 ' + ds + (ds === 1 ? ' day' : ' days') : '🔥 0 days';
+    var t = meta.days[today()] || 0;
+    $('today').textContent = t >= DAILY ? 'Today ✓ ' + t : 'Today ' + t + ' / ' + DAILY;
+    $('today').className = 'chip' + (t >= DAILY ? ' met' : '');
+    var d = '';
+    for (var i = 0; i < ROUND; i++) {
+      var r = round.res[i];
+      d += "<i class=\"".concat(r === 1 ? 'y' : r === 0 ? 'n' : i === round.i ? 'cur' : '', "\"></i>");
+    }
+    $('dots').innerHTML = d;
+    $('rn').textContent = round.i < ROUND ? "Puzzle ".concat(round.i + 1, " of ").concat(ROUND) : 'Round finished!';
+  };
+  var render = function render(again) {
+    var q = cur,
+      tagAgain = again ? "<div class=\"again\">\u21BB Another go at this type</div>" : '';
     if (q.format === 'verbal') {
       var v = q.v;
       var body;
@@ -1004,18 +1183,23 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         };
         body = "<div class=\"vq\">".concat(v.parts[0], " ").concat(g(v.parts[1], 0), " ").concat(v.parts[2], " ").concat(g(v.parts[3], 1), " ").concat(v.parts[4], "<div><button class=\"btn\" id=\"chk\" type=\"button\" disabled>Check</button></div></div>");
       }
-      $('qa').innerHTML = "<div class=\"prompt\">".concat(v.prompt, "</div>").concat(body, "<div id=\"fb\"></div>");
+      $('qa').innerHTML = "".concat(tagAgain, "<div class=\"prompt\">").concat(v.prompt, "</div>").concat(body, "<div id=\"fb\"></div>");
       sel = [-1, -1];
       return;
     }
     var stage = '';
     if (q.format === 'analogy') stage = "<div class=\"stage\">".concat(fig(q.a), "<span class=\"sym\">\u2192</span>").concat(fig(q.b), "<span class=\"sym\">:</span>").concat(fig(q.c), "<span class=\"sym\">\u2192</span><div class=\"fig\"><span class=\"qm\">?</span></div></div>");else if (q.ex) stage = "<div class=\"stage\">".concat(q.ex.map(fig).join(''), "</div>");
-    $('qa').innerHTML = "<div class=\"prompt\">".concat(PROMPTS[q.format], "</div>").concat(stage, "\n   <div class=\"opts\" id=\"opts\">").concat(q.opts.map(function (o, i) {
+    $('qa').innerHTML = "".concat(tagAgain, "<div class=\"prompt\">").concat(PROMPTS[q.format], "</div>").concat(stage, "\n   <div class=\"opts\" id=\"opts\">").concat(q.opts.map(function (o, i) {
       return "<button class=\"opt\" type=\"button\" data-i=\"".concat(i, "\" aria-label=\"Option ").concat(L[i], "\">").concat(fig(o.svg), "<b>").concat(L[i], "</b></button>");
     }).join(''), "</div>\n   <div id=\"fb\"></div>");
   };
   var next = function next() {
-    var r = chooseRule();
+    if (round.i >= ROUND) {
+      summary();
+      return;
+    }
+    var c = chooseRule(),
+      r = c.r;
     last = r.id;
     if (r.verbal) {
       var lv = levelFor(r);
@@ -1027,7 +1211,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       };
     } else cur = buildQuestion(r, chooseFormat(r));
     done = false;
-    render();
+    render(c.again);
+    header();
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {}
     var a = $('ans');
     if (a) try {
       a.focus();
@@ -1037,19 +1225,60 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var s = stat(cur.rule.id);
     s.a++;
     if (ok) s.c++;
+    s.h = ((s.h || '') + (ok ? '1' : '0')).slice(-10);
     if (cur.rule.verbal) adjustLevel(cur.rule, ok);
-    saveProg();
     sess.n++;
     if (ok) {
       sess.c++;
       sess.streak++;
-    } else sess.streak = 0;
-    $('sc').textContent = "Score ".concat(sess.c, " / ").concat(sess.n);
-    $('st').textContent = "Streak ".concat(sess.streak);
+    } else {
+      sess.streak = 0;
+      round.miss[cur.rule.id] = 1;
+      if (!retry.some(function (x) {
+        return x.id === cur.rule.id;
+      })) retry.push({
+        id: cur.rule.id,
+        due: sess.n + 3
+      });
+    }
+    var before = stickersEarned();
+    var gain = 0,
+      bonus = false;
+    if (ok) {
+      gain = 1;
+      if (sess.streak % 5 === 0) {
+        gain += 2;
+        bonus = true;
+      }
+    }
+    meta.stars += gain;
+    round.stars += gain;
+    if (sess.streak > meta.best) meta.best = sess.streak;
+    var t = today();
+    meta.days[t] = (meta.days[t] || 0) + 1;
+    round.res.push(ok ? 1 : 0);
+    round.i++;
+    var newSticker = stickersEarned() > before;
+    if (newSticker) round.sticker = true;
+    saveProg();
+    header();
+    return {
+      gain,
+      bonus,
+      newSticker,
+      goal: meta.days[t] === DAILY
+    };
   };
-  var feedback = function feedback(ok, head, body) {
+  var feedback = function feedback(ok, head, body, sc) {
     var lvTag = cur.format === 'verbal' ? "<span class=\"tag\">".concat(LEVEL_NAME[cur.lv], " question</span>") : '';
-    $('fb').innerHTML = "<div class=\"fb ".concat(ok ? 'good' : 'poor', "\"><h2>").concat(head, "</h2>").concat(body, "<span class=\"tag\">").concat(cur.rule.title, "</span>").concat(lvTag, "<br>\n    <button class=\"btn\" id=\"nx\" type=\"button\">Next puzzle</button></div>");
+    var extra = '';
+    if (sc.gain) extra += "<div class=\"gain pop\">+".concat(sc.gain, " \u2605").concat(sc.bonus ? " \xB7 ".concat(sess.streak, " in a row bonus!") : '', "</div>");
+    if (sc.newSticker) extra += "<div class=\"gain pop\">New sticker: ".concat(STICKERS[stickersEarned() - 1], "!</div>");
+    if (sc.goal) extra += "<div class=\"gain pop\">Daily goal done! \uD83D\uDD25</div>";
+    if (!ok) extra += "<p class=\"soft\">This is exactly the kind we're practising. One like it will come back soon for another go.</p>";
+    var last = round.i >= ROUND;
+    $('fb').innerHTML = "<div class=\"fb ".concat(ok ? 'good' : 'poor', "\"><h2>").concat(head, "</h2>").concat(extra).concat(body, "<span class=\"tag\">").concat(cur.rule.title, "</span>").concat(lvTag, "<br>\n    <button class=\"btn\" id=\"nx\" type=\"button\">").concat(last ? 'See my round ★' : 'Next puzzle', "</button></div>");
+    if (sc.newSticker || sc.goal) confetti(24);
     $('nx').focus();
     drawProg();
   };
@@ -1062,14 +1291,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     q.opts.forEach(function (o, k) {
       if (o.ok) ci = k;
     });
-    score(ok);
+    var sc = score(ok);
     var btns = $('opts').getElementsByClassName('opt');
     btns[ci].className += ' right';
     if (!ok) btns[i].className += ' wrong';
     var why = '';
     if (!ok) why = "<p><strong>Why not ".concat(L[i], "?</strong> ").concat(q.format === 'odd' ? 'It fits the same rule as the others.' : q.opts[i].why, "</p>");
     var odd = q.format === 'odd' ? "<p><strong>Why ".concat(L[ci], "?</strong> ").concat(q.opts[ci].why, "</p>") : '';
-    feedback(ok, ok ? 'Yes, well done!' : "Not quite. The answer is ".concat(L[ci], "."), "".concat(why).concat(odd, "<p><strong>The rule:</strong> ").concat(q.explain, "</p>"));
+    feedback(ok, ok ? pick(PRAISE) + who() + '!' : "".concat(pick(NEARLY), ". The answer is ").concat(L[ci], "."), "".concat(why).concat(odd, "<p><strong>The rule:</strong> ").concat(q.explain, "</p>"), sc);
   };
   var checkVerbal = function checkVerbal() {
     if (done) return;
@@ -1096,8 +1325,50 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }
     done = true;
     $('chk').disabled = true;
-    score(ok);
-    feedback(ok, ok ? 'Yes, well done!' : 'Not quite.', "<p><strong>Answer:</strong> ".concat(v.solution, "</p><p><strong>Tip:</strong> ").concat(v.explain, "</p>"));
+    var sc = score(ok);
+    feedback(ok, ok ? pick(PRAISE) + who() + '!' : "".concat(pick(NEARLY), "."), "<p><strong>Answer:</strong> ".concat(v.solution, "</p><p><strong>Tip:</strong> ").concat(v.explain, "</p>"), sc);
+  };
+  var summary = function summary() {
+    var c = round.res.filter(function (x) {
+        return x === 1;
+      }).length,
+      st = c >= 9 ? 3 : c >= 7 ? 2 : c >= 5 ? 1 : 0;
+    var msg = st === 3 ? 'Superstar round!' : st === 2 ? 'Great round!' : st === 1 ? 'Good round!' : 'Well done for sticking at it!';
+    var miss = RULES.filter(function (r) {
+      return round.miss[r.id];
+    });
+    var big = '';
+    for (var i = 0; i < 3; i++) big += "<span class=\"".concat(i < st ? 'on' : '', "\">\u2605</span>");
+    var t = meta.days[today()] || 0;
+    $('qa').innerHTML = "<div class=\"sum\"><div class=\"bigstars pop\">".concat(big, "</div><h2>").concat(msg, "</h2>\n   <p class=\"lead\">You got <b>").concat(c, " out of ").concat(ROUND, "</b> and earned <b>").concat(round.stars, " \u2605</b>.</p>\n   ").concat(round.sticker ? "<p class=\"lead pop\">You unlocked a new sticker: <b>".concat(STICKERS[stickersEarned() - 1], "</b>! See it in your sticker book below.</p>") : '', "\n   <p>").concat(t >= DAILY ? 'Daily goal done for today. 🔥' : "".concat(DAILY - t, " more puzzle").concat(DAILY - t === 1 ? '' : 's', " to reach today's goal."), " Your best run ever is ").concat(meta.best, " in a row.</p>\n   ").concat(miss.length ? "<p><strong>Worth another look:</strong></p><ul>".concat(miss.map(function (r) {
+      return "<li>".concat(r.title, "</li>");
+    }).join(''), "</ul>") : '<p>No mistakes at all this round!</p>', "\n   <div><button class=\"btn\" id=\"again\" type=\"button\">Start a new round</button></div></div>");
+    $('rn').textContent = 'Round finished!';
+    if (st >= 2) confetti(st === 3 ? 40 : 24);
+    drawProg();
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {}
+  };
+  var newRound = function newRound() {
+    round = {
+      i: 0,
+      res: [],
+      stars: 0,
+      miss: {},
+      sticker: false
+    };
+    next();
+  };
+  var confetti = function confetti(n) {
+    var box = $('cf'),
+      cols = ['#ffd23f', '#1f4fe0', '#e8459b', '#138a3e', '#ff8a1f', '#8e44ff'];
+    var h = '';
+    for (var i = 0; i < n; i++) h += "<i style=\"left:".concat(Math.round(Math.random() * 100), "%;background:").concat(pick(cols), ";-webkit-animation-delay:").concat((Math.random() * .6).toFixed(2), "s;animation-delay:").concat((Math.random() * .6).toFixed(2), "s;width:").concat(ri(6, 12), "px;height:").concat(ri(10, 16), "px\"></i>");
+    box.innerHTML = h;
+    setTimeout(function () {
+      box.innerHTML = '';
+    }, 3200);
   };
   var drawProg = function drawProg() {
     var weeks = [];
@@ -1112,10 +1383,17 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         return r.week === w;
       }).map(function (r) {
         var s = stat(r.id),
-          p = s.a ? Math.round(100 * s.c / s.a) : 0;
-        return "<div class=\"pr\"><span class=\"nm\">".concat(r.title, " <span class=\"hint\">\xB7 ").concat(r.from).concat(r.verbal && s.lv ? " \xB7 ".concat(LEVEL_NAME[s.lv]) : '', "</span></span><span class=\"ct\">").concat(s.a ? s.c + ' / ' + s.a : 'new', "</span><span class=\"track\"><i style=\"width:").concat(p, "%\"></i></span></div>");
+          p = s.a ? Math.round(100 * s.c / s.a) : 0,
+          m = medal(r);
+        return "<div class=\"pr\"><span class=\"nm\"><span class=\"md ".concat(m.k, "\" title=\"").concat(m.t, "\"></span>").concat(r.title, " <span class=\"hint\">\xB7 ").concat(m.t).concat(r.verbal && s.lv ? " \xB7 ".concat(LEVEL_NAME[s.lv]) : '', "</span></span><span class=\"ct\">").concat(s.a ? s.c + ' / ' + s.a : 'new', "</span><span class=\"track\"><i style=\"width:").concat(p, "%\"></i></span></div>");
       }).join('');
     }).join('');
+    var got = stickersEarned();
+    $('book').innerHTML = STICKERS.map(function (s, i) {
+      var sp = s.indexOf(' ');
+      return i < got ? "<div class=\"stk\"><span class=\"em\">".concat(s.slice(0, sp), "</span>").concat(s.slice(sp + 1), "</div>") : i === got ? "<div class=\"stk lock\"><span class=\"em\">?</span>".concat(PER_STICKER - meta.stars % PER_STICKER, " \u2605 to go</div>") : '';
+    }).join('') + (got >= STICKERS.length ? '' : "<div class=\"stk lock dim\"><span class=\"em\">\u2026</span>".concat(STICKERS.length - got - 1, " more to find</div>"));
+    $('bookn').textContent = "".concat(got, " of ").concat(STICKERS.length, " collected. You get a new sticker for every ").concat(PER_STICKER, " stars.");
   };
   //GEN-START
   /* ===== Drawing helpers ===== */
@@ -1959,7 +2237,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }
   });
   var stepTxt = function stepTxt(k) {
-    return k[0] === '+' ? "add ".concat(k[1]) : k[0] === '-' ? "take away ".concat(k[1]) : k[0] === 'x' ? "multiply by ".concat(k[1]) : "add ".concat(k[1], ", then ").concat(k[1] + k[2], ", then ").concat(k[1] + 2 * k[2], "\u2026");
+    return k[0] === '+' ? "add ".concat(k[1]) : k[0] === '-' ? "take away ".concat(k[1]) : k[0] === 'x' ? "multiply by ".concat(k[1]) : k[0] === 'c' ? 'stays the same' : "add ".concat(k[1], ", then ").concat(k[1] + k[2], ", then ").concat(k[1] + 2 * k[2], "\u2026");
   };
   RULES.push({
     id: 'number-sequence',
@@ -1973,8 +2251,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         mode: 'input',
         inputmode: 'numeric',
         maxlength: 5,
-        prompt: 'Find the number that continues the sequence in the best way.',
-        stem: "<span class=\"w seq\">".concat(q.shown.join(', '), ", ( ? )</span>"),
+        prompt: q.mid ? 'Find the missing number in the sequence.' : 'Find the number that continues the sequence in the best way.',
+        stem: "<span class=\"w seq\">".concat(q.shown.join(', '), "</span>"),
         answer: String(q.ans),
         solution: q.solution,
         explain: 'Write the gaps between the numbers underneath. If the gaps make no pattern, look at every OTHER number: often there are two separate sequences taking turns (1st, 3rd, 5th… and 2nd, 4th, 6th…). Then work out which of the two the next number belongs to.'
@@ -1984,7 +2262,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
 
   /* --- Word analogies with two brackets ---
      [A, [right, wrong, wrong], B, [right, wrong, wrong], level, explanation or null for opposite-synonym pairs] */
-  var WA = [['happy', ['cheerful', 'laugh', 'party'], 'sad', ['gloomy', 'cry', 'funeral'], 1], ['big', ['huge', 'elephant', 'heavy'], 'small', ['tiny', 'ant', 'quiet'], 1], ['fast', ['quick', 'race', 'wheel'], 'slow', ['sluggish', 'snail', 'late'], 1], ['brave', ['bold', 'soldier', 'battle'], 'afraid', ['scared', 'mouse', 'ghost'], 1], ['wise', ['sensible', 'owl', 'book'], 'foolish', ['silly', 'clown', 'balloon'], 1], ['ancient', ['old', 'ruins', 'castle'], 'modern', ['new', 'phone', 'city'], 1], ['hungry', ['starving', 'lunch', 'stomach'], 'full', ['stuffed', 'sofa', 'belt'], 1], ['rich', ['wealthy', 'castle', 'bank'], 'poor', ['needy', 'puddle', 'beg'], 2], ['begin', ['commence', 'ribbon', 'bell'], 'end', ['conclude', 'curtain', 'credits'], 2], ['help', ['assist', 'nurse', 'kind'], 'hinder', ['obstruct', 'wall', 'slow'], 2], ['generous', ['charitable', 'wealthy', 'present'], 'selfish', ['greedy', 'poor', 'toy'], 2], ['victory', ['triumph', 'trophy', 'flag'], 'defeat', ['loss', 'sulk', 'whistle'], 2], ['ascend', ['rise', 'ladder', 'kite'], 'descend', ['sink', 'basement', 'pebble'], 2], ['calm', ['tranquil', 'pond', 'yoga'], 'angry', ['furious', 'red', 'slam'], 2], ['honest', ['truthful', 'judge', 'receipt'], 'deceitful', ['lying', 'fox', 'mask'], 2], ['strong', ['mighty', 'muscle', 'lift'], 'weak', ['feeble', 'kitten', 'drop'], 2], ['tired', ['weary', 'pillow', 'night'], 'energetic', ['lively', 'puppy', 'trampoline'], 2], ['abundant', ['plentiful', 'harvest', 'wealthy'], 'scarce', ['rare', 'famine', 'empty'], 3], ['expand', ['enlarge', 'balloon', 'puff'], 'contract', ['shrink', 'deal', 'sign'], 3], ['polite', ['courteous', 'please', 'queen'], 'rude', ['insolent', 'shout', 'bully'], 3], ['important', ['vital', 'mayor', 'crown'], 'trivial', ['petty', 'crumb', 'dust'], 3], ['cautious', ['wary', 'helmet', 'tortoise'], 'reckless', ['rash', 'motorbike', 'jump'], 3], ['humble', ['modest', 'bow', 'servant'], 'arrogant', ['conceited', 'mirror', 'trumpet'], 3], ['vague', ['unclear', 'shrug', 'cloud'], 'precise', ['exact', 'needle', 'compass'], 3], ['eager', ['keen', 'queue', 'race'], 'reluctant', ['unwilling', 'umbrella', 'sigh'], 3], ['dog', ['puppy', 'bark', 'sofa'], 'horse', ['foal', 'field', 'apple'], 1, 'A young dog is a puppy; a young horse is a foal.'], ['cat', ['kitten', 'purr', 'basket'], 'sheep', ['lamb', 'farm', 'cloud'], 1, 'A young cat is a kitten; a young sheep is a lamb.'], ['swan', ['cygnet', 'lake', 'white'], 'deer', ['fawn', 'antler', 'park'], 3, 'A young swan is a cygnet; a young deer is a fawn.'], ['goose', ['gosling', 'honk', 'pond'], 'kangaroo', ['joey', 'pouch', 'hop'], 3, 'A young goose is a gosling; a young kangaroo is a joey.'], ['bee', ['hive', 'honey', 'buzz'], 'badger', ['sett', 'stripe', 'night'], 3, 'A bee lives in a hive; a badger lives in a sett.'], ['pig', ['sty', 'mud', 'pink'], 'horse', ['stable', 'gallop', 'rider'], 1, 'A pig lives in a sty; a horse lives in a stable.'], ['bird', ['nest', 'song', 'feather'], 'rabbit', ['burrow', 'carrot', 'field'], 2, 'A bird lives in a nest; a rabbit lives in a burrow.'], ['wolf', ['pack', 'howl', 'grey'], 'fish', ['shoal', 'fin', 'pond'], 2, 'A group of wolves is a pack; a group of fish is a shoal.'], ['lion', ['pride', 'mane', 'zoo'], 'bee', ['swarm', 'sting', 'flower'], 3, 'A group of lions is a pride; a group of bees is a swarm.'], ['stallion', ['mare', 'gallop', 'field'], 'ram', ['ewe', 'horn', 'wool'], 3, 'A stallion is a male horse and a mare is a female horse; a ram is a male sheep and a ewe is a female sheep.'], ['king', ['queen', 'crown', 'castle'], 'prince', ['princess', 'frog', 'horse'], 1, 'The female of a king is a queen; the female of a prince is a princess.'], ['chef', ['kitchen', 'soup', 'hat'], 'judge', ['court', 'guilty', 'hammer'], 2, 'A chef works in a kitchen; a judge works in a court.'], ['pilot', ['cockpit', 'wings', 'sky'], 'surgeon', ['theatre', 'scalpel', 'mask'], 3, 'A pilot works in a cockpit; a surgeon works in an operating theatre.'], ['hot', ['cold', 'warm', 'pepper'], 'wet', ['dry', 'puddle', 'towel'], 1, 'Cold is the opposite of hot; dry is the opposite of wet.'], ['early', ['late', 'alarm', 'bird'], 'full', ['empty', 'plate', 'moon'], 1, 'Late is the opposite of early; empty is the opposite of full.'], ['finger', ['hand', 'glove', 'point'], 'petal', ['flower', 'pink', 'scent'], 1, 'A finger is part of a hand; a petal is part of a flower.'], ['page', ['book', 'read', 'number'], 'brick', ['wall', 'red', 'heavy'], 2, 'A page is part of a book; a brick is part of a wall.']];
+  var WA = [['happy', ['cheerful', 'laugh', 'party'], 'sad', ['gloomy', 'cry', 'funeral'], 1], ['big', ['huge', 'elephant', 'heavy'], 'small', ['tiny', 'ant', 'quiet'], 1], ['fast', ['quick', 'race', 'wheel'], 'slow', ['sluggish', 'snail', 'late'], 1], ['brave', ['bold', 'soldier', 'battle'], 'afraid', ['scared', 'mouse', 'ghost'], 1], ['wise', ['sensible', 'owl', 'book'], 'foolish', ['silly', 'clown', 'balloon'], 1], ['ancient', ['old', 'ruins', 'castle'], 'modern', ['new', 'phone', 'city'], 1], ['hungry', ['starving', 'lunch', 'stomach'], 'full', ['stuffed', 'sofa', 'belt'], 1], ['rich', ['wealthy', 'castle', 'bank'], 'poor', ['needy', 'puddle', 'beg'], 2], ['begin', ['commence', 'ribbon', 'bell'], 'end', ['conclude', 'curtain', 'credits'], 2], ['help', ['assist', 'nurse', 'kind'], 'hinder', ['obstruct', 'wall', 'slow'], 2], ['generous', ['charitable', 'wealthy', 'present'], 'selfish', ['greedy', 'poor', 'toy'], 2], ['victory', ['triumph', 'trophy', 'flag'], 'defeat', ['loss', 'sulk', 'whistle'], 2], ['ascend', ['rise', 'ladder', 'kite'], 'descend', ['sink', 'basement', 'pebble'], 2], ['calm', ['tranquil', 'pond', 'yoga'], 'angry', ['furious', 'red', 'slam'], 2], ['honest', ['truthful', 'judge', 'receipt'], 'deceitful', ['lying', 'fox', 'mask'], 2], ['strong', ['mighty', 'muscle', 'lift'], 'weak', ['feeble', 'kitten', 'drop'], 2], ['tired', ['weary', 'pillow', 'night'], 'energetic', ['lively', 'puppy', 'trampoline'], 2], ['abundant', ['plentiful', 'harvest', 'wealthy'], 'scarce', ['rare', 'famine', 'empty'], 3], ['expand', ['enlarge', 'balloon', 'puff'], 'contract', ['shrink', 'deal', 'sign'], 3], ['polite', ['courteous', 'please', 'queen'], 'rude', ['insolent', 'shout', 'bully'], 3], ['important', ['vital', 'mayor', 'crown'], 'trivial', ['petty', 'crumb', 'dust'], 3], ['cautious', ['wary', 'helmet', 'tortoise'], 'reckless', ['rash', 'motorbike', 'jump'], 3], ['humble', ['modest', 'bow', 'servant'], 'arrogant', ['conceited', 'mirror', 'trumpet'], 3], ['vague', ['unclear', 'shrug', 'cloud'], 'precise', ['exact', 'needle', 'compass'], 3], ['eager', ['keen', 'queue', 'race'], 'reluctant', ['unwilling', 'umbrella', 'sigh'], 3], ['loud', ['noisy', 'drum', 'ears'], 'quiet', ['silent', 'library', 'mouse'], 1], ['clean', ['spotless', 'soap', 'bath'], 'dirty', ['filthy', 'mud', 'pig'], 1], ['kind', ['caring', 'nurse', 'gift'], 'cruel', ['unkind', 'witch', 'cage'], 1], ['dark', ['gloomy', 'night', 'bat'], 'bright', ['shining', 'sun', 'torch'], 1], ['tidy', ['neat', 'bedroom', 'drawer'], 'messy', ['untidy', 'paint', 'toddler'], 1], ['easy', ['simple', 'sum', 'game'], 'hard', ['difficult', 'rock', 'test'], 1], ['funny', ['amusing', 'joke', 'clown'], 'serious', ['solemn', 'teacher', 'frown'], 2], ['ordinary', ['normal', 'bus', 'grey'], 'unusual', ['strange', 'alien', 'purple'], 2], ['shy', ['timid', 'mouse', 'blush'], 'confident', ['assured', 'stage', 'speech'], 2], ['danger', ['peril', 'shark', 'sign'], 'safety', ['security', 'helmet', 'belt'], 2], ['gather', ['collect', 'basket', 'shells'], 'scatter', ['spread', 'seeds', 'wind'], 2], ['permit', ['allow', 'driver', 'gate'], 'forbid', ['ban', 'sign', 'frown'], 2], ['attack', ['assault', 'sword', 'army'], 'defend', ['protect', 'castle', 'goalkeeper'], 2], ['shut', ['closed', 'door', 'lock'], 'open', ['ajar', 'window', 'key'], 2], ['damp', ['moist', 'towel', 'rain'], 'arid', ['dry', 'desert', 'camel'], 3], ['praise', ['compliment', 'medal', 'clap'], 'criticise', ['condemn', 'judge', 'pen'], 3], ['brief', ['concise', 'case', 'pants'], 'lengthy', ['prolonged', 'queue', 'giraffe'], 3], ['frequent', ['regular', 'train', 'visit'], 'rare', ['uncommon', 'steak', 'gem'], 3], ['fragile', ['delicate', 'glass', 'egg'], 'sturdy', ['robust', 'table', 'oak'], 3], ['ally', ['friend', 'army', 'team'], 'enemy', ['foe', 'war', 'battle'], 3], ['transparent', ['clear', 'window', 'glass'], 'opaque', ['murky', 'wall', 'curtain'], 3], ['innocent', ['blameless', 'baby', 'lamb'], 'guilty', ['culpable', 'prison', 'thief'], 3], ['hasty', ['hurried', 'rush', 'sprint'], 'leisurely', ['unhurried', 'stroll', 'hammock'], 3], ['cow', ['calf', 'milk', 'field'], 'hen', ['chick', 'egg', 'barn'], 1, 'A young cow is a calf; a young hen is a chick.'], ['bear', ['cub', 'honey', 'forest'], 'frog', ['tadpole', 'pond', 'lily'], 2, 'A young bear is a cub; a young frog is a tadpole.'], ['fox', ['den', 'tail', 'hen'], 'dog', ['kennel', 'bone', 'lead'], 1, 'A fox lives in a den; a dog lives in a kennel.'], ['spider', ['web', 'fly', 'legs'], 'eagle', ['eyrie', 'feather', 'sky'], 3, 'A spider lives in a web; an eagle lives in an eyrie.'], ['sheep', ['flock', 'wool', 'field'], 'cow', ['herd', 'milk', 'barn'], 1, 'A group of sheep is a flock; a group of cows is a herd.'], ['ship', ['fleet', 'sail', 'sea'], 'star', ['constellation', 'sky', 'shine'], 3, 'A group of ships is a fleet; a group of stars is a constellation.'], ['dog', ['bark', 'tail', 'bone'], 'lion', ['roar', 'mane', 'cage'], 1, 'A dog barks; a lion roars.'], ['duck', ['quack', 'pond', 'bread'], 'owl', ['hoot', 'tree', 'night'], 1, 'A duck quacks; an owl hoots.'], ['snake', ['hiss', 'skin', 'fang'], 'horse', ['neigh', 'hoof', 'saddle'], 2, 'A snake hisses; a horse neighs.'], ['painter', ['brush', 'ladder', 'wall'], 'writer', ['pen', 'book', 'desk'], 2, 'A painter works with a brush; a writer works with a pen.'], ['baker', ['bread', 'oven', 'apron'], 'author', ['book', 'pen', 'library'], 2, 'A baker makes bread; an author makes a book.'], ['leaf', ['tree', 'green', 'autumn'], 'feather', ['bird', 'pillow', 'light'], 2, 'A leaf is part of a tree; a feather is part of a bird.'], ['north', ['south', 'compass', 'cold'], 'left', ['right', 'hand', 'turn'], 1, 'South is the opposite of north; right is the opposite of left.'], ['bull', ['cow', 'horn', 'field'], 'cockerel', ['hen', 'egg', 'dawn'], 2, 'A bull is male and a cow is female; a cockerel is male and a hen is female.'], ['nephew', ['niece', 'uncle', 'cousin'], 'son', ['daughter', 'father', 'baby'], 2, 'A nephew is a boy and a niece is a girl; a son is a boy and a daughter is a girl.'], ['warm', ['hot', 'sun', 'jumper'], 'cool', ['freezing', 'ice', 'fan'], 3, 'Hot is a stronger way of saying warm; freezing is a stronger way of saying cool.'], ['dog', ['puppy', 'bark', 'sofa'], 'horse', ['foal', 'field', 'apple'], 1, 'A young dog is a puppy; a young horse is a foal.'], ['cat', ['kitten', 'purr', 'basket'], 'sheep', ['lamb', 'farm', 'cloud'], 1, 'A young cat is a kitten; a young sheep is a lamb.'], ['swan', ['cygnet', 'lake', 'white'], 'deer', ['fawn', 'antler', 'park'], 3, 'A young swan is a cygnet; a young deer is a fawn.'], ['goose', ['gosling', 'honk', 'pond'], 'kangaroo', ['joey', 'pouch', 'hop'], 3, 'A young goose is a gosling; a young kangaroo is a joey.'], ['bee', ['hive', 'honey', 'buzz'], 'badger', ['sett', 'stripe', 'night'], 3, 'A bee lives in a hive; a badger lives in a sett.'], ['pig', ['sty', 'mud', 'pink'], 'horse', ['stable', 'gallop', 'rider'], 1, 'A pig lives in a sty; a horse lives in a stable.'], ['bird', ['nest', 'song', 'feather'], 'rabbit', ['burrow', 'carrot', 'field'], 2, 'A bird lives in a nest; a rabbit lives in a burrow.'], ['wolf', ['pack', 'howl', 'grey'], 'fish', ['shoal', 'fin', 'pond'], 2, 'A group of wolves is a pack; a group of fish is a shoal.'], ['lion', ['pride', 'mane', 'zoo'], 'bee', ['swarm', 'sting', 'flower'], 3, 'A group of lions is a pride; a group of bees is a swarm.'], ['stallion', ['mare', 'gallop', 'field'], 'ram', ['ewe', 'horn', 'wool'], 3, 'A stallion is a male horse and a mare is a female horse; a ram is a male sheep and a ewe is a female sheep.'], ['king', ['queen', 'crown', 'castle'], 'prince', ['princess', 'frog', 'horse'], 1, 'The female of a king is a queen; the female of a prince is a princess.'], ['chef', ['kitchen', 'soup', 'hat'], 'judge', ['court', 'guilty', 'hammer'], 2, 'A chef works in a kitchen; a judge works in a court.'], ['pilot', ['cockpit', 'wings', 'sky'], 'surgeon', ['theatre', 'scalpel', 'mask'], 3, 'A pilot works in a cockpit; a surgeon works in an operating theatre.'], ['hot', ['cold', 'warm', 'pepper'], 'wet', ['dry', 'puddle', 'towel'], 1, 'Cold is the opposite of hot; dry is the opposite of wet.'], ['early', ['late', 'alarm', 'bird'], 'full', ['empty', 'plate', 'moon'], 1, 'Late is the opposite of early; empty is the opposite of full.'], ['finger', ['hand', 'glove', 'point'], 'petal', ['flower', 'pink', 'scent'], 1, 'A finger is part of a hand; a petal is part of a flower.'], ['page', ['book', 'read', 'number'], 'brick', ['wall', 'red', 'heavy'], 2, 'A page is part of a book; a brick is part of a wall.']];
   RULES.push({
     id: 'word-analogy',
     week: 2,
@@ -2059,16 +2337,31 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     odd: 'Which shape is the odd one out?',
     analogy: 'The first shape changes into the second. Which shape does the third one change into in the same way?'
   };
-  var KEY = 'nvr-progress-v1';
+  var KEY = 'nvr-progress-v1',
+    MKEY = 'nvr-meta-v1',
+    ROUND = 10,
+    DAILY = 10,
+    PER_STICKER = 20;
   var prog = {};
   try {
     prog = JSON.parse(localStorage.getItem(KEY)) || {};
   } catch (e) {
     prog = {};
   }
+  var meta = {};
+  try {
+    meta = JSON.parse(localStorage.getItem(MKEY)) || {};
+  } catch (e) {
+    meta = {};
+  }
+  meta.stars = meta.stars || 0;
+  meta.best = meta.best || 0;
+  meta.days = meta.days || {};
+  meta.name = meta.name || '';
   var saveProg = function saveProg() {
     try {
       localStorage.setItem(KEY, JSON.stringify(prog));
+      localStorage.setItem(MKEY, JSON.stringify(meta));
     } catch (e) {}
   };
   var stat = function stat(id) {
@@ -2083,6 +2376,19 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var $ = function $(id) {
     return document.getElementById(id);
   };
+  var two = function two(n) {
+    return (n < 10 ? '0' : '') + n;
+  };
+  var dayKey = function dayKey(d) {
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  };
+  var today = function today() {
+    return dayKey(new Date());
+  };
+  var STICKERS = ['🐱 Kitten', '🐶 Puppy', '🐼 Panda', '🐨 Koala', '🐯 Tiger', '🐸 Frog', '🐧 Penguin', '🐬 Dolphin', '🐙 Octopus', '🐢 Turtle', '🐰 Bunny', '🐝 Bee', '🐞 Ladybird', '🐴 Pony', '🐵 Monkey', '🐳 Whale', '🌈 Rainbow', '🌻 Sunflower', '🌸 Blossom', '🍓 Strawberry', '🍦 Ice cream', '🍩 Doughnut', '🍰 Cake', '🎈 Balloon', '🎨 Paint palette', '🎀 Bow', '⭐ Gold star', '🌙 Moon', '🏆 Trophy', '👑 Crown'];
+  var stickersEarned = function stickersEarned() {
+    return Math.min(STICKERS.length, Math.floor(meta.stars / PER_STICKER));
+  };
   var cur = null,
     done = false,
     last = null,
@@ -2090,7 +2396,15 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       n: 0,
       c: 0,
       streak: 0
-    };
+    },
+    round = {
+      i: 0,
+      res: [],
+      stars: 0,
+      miss: {},
+      sticker: false
+    },
+    retry = [];
   var chooseFormat = function chooseFormat(r) {
     return r.verbal ? 'verbal' : r.analogy ? 'analogy' : chance(.7) ? r.formats[0] : pick(r.formats);
   };
@@ -2098,6 +2412,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var fig = function fig(s) {
     return "<div class=\"fig\">".concat(s, "</div>");
   };
+  var who = function who() {
+    return meta.name ? ', ' + esc(meta.name) : '';
+  };
+  var PRAISE = ['Brilliant', 'Spot on', 'Super thinking', 'Yes, well done', 'Nailed it', 'Fantastic', 'You cracked it', 'Great work', 'Excellent'];
+  var NEARLY = ['Not quite', 'Nearly', 'Good try'];
   var sel = [-1, -1];
   var og = function og(lbl, rs) {
     return "<optgroup label=\"".concat(lbl, "\">") + rs.map(function (r) {
@@ -2115,18 +2434,30 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var l = localStorage.getItem(KEY + '-lvl');
     if (l) $('lvl').value = l;
   } catch (e) {}
+  $('nm').value = meta.name;
+  $('nm').addEventListener('input', function (e) {
+    meta.name = e.target.value.replace(/^\s+|\s+$/g, '').slice(0, 20);
+    saveProg();
+  });
   $('pick').addEventListener('change', function (e) {
     try {
       localStorage.setItem(KEY + '-pick', e.target.value);
     } catch (_) {}
     last = null;
-    next();
+    retry = [];
+    if (round.i < ROUND) next();
   });
   $('lvl').addEventListener('change', function (e) {
     try {
       localStorage.setItem(KEY + '-lvl', e.target.value);
     } catch (_) {}
-    if (cur && cur.format === 'verbal' && !done) next();
+    if (cur && cur.format === 'verbal' && !done && round.i < ROUND) next();
+  });
+  $('gear').addEventListener('click', function () {
+    var s = $('settings'),
+      open = s.className.indexOf('open') < 0;
+    s.className = open ? 'settings open' : 'settings';
+    $('gear').setAttribute('aria-expanded', open ? 'true' : 'false');
   });
   $('qa').addEventListener('click', function (e) {
     var t = e.target;
@@ -2143,12 +2474,12 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         if (+b.getAttribute('data-g') === g) b.className = 'wb' + (+b.getAttribute('data-i') === i ? ' on' : '');
       }
       $('chk').disabled = !(sel[0] >= 0 && sel[1] >= 0);
-    } else if (t.id === 'chk') checkVerbal();else if (t.id === 'nx') next();
+    } else if (t.id === 'chk') checkVerbal();else if (t.id === 'nx') next();else if (t.id === 'again') newRound();
   });
   document.addEventListener('keydown', function (e) {
     var tag = e.target.tagName,
       k = (e.key || '').toLowerCase();
-    if (tag === 'SELECT') return;
+    if (tag === 'SELECT' || e.target.id === 'nm') return;
     if (tag === 'INPUT') {
       if (k === 'enter') {
         checkVerbal();
@@ -2159,7 +2490,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     if (cur && cur.format !== 'verbal' && !done && k.length === 1 && (L.indexOf(k) >= 0 || '12345'.indexOf(k) >= 0)) {
       answer(L.indexOf(k) >= 0 ? L.indexOf(k) : +k - 1);
       e.preventDefault();
-    } else if (done && k === 'enter' && e.target.id !== 'nx') {
+    } else if (k === 'enter' && $('again') && e.target.id !== 'again') {
+      newRound();
+      e.preventDefault();
+    } else if (done && k === 'enter' && e.target.id !== 'nx' && $('nx')) {
       next();
       e.preventDefault();
     }
@@ -2169,7 +2503,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var b = $('reset');
     if (!armed) {
       armed = true;
-      b.textContent = 'Tap again to wipe all progress';
+      b.textContent = 'Tap again to wipe all progress, stars and stickers';
       setTimeout(function () {
         armed = false;
         b.textContent = 'Reset progress';
@@ -2177,10 +2511,18 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return;
     }
     prog = {};
+    var nm = meta.name;
+    meta = {
+      stars: 0,
+      best: 0,
+      days: {},
+      name: nm
+    };
     saveProg();
     armed = false;
     b.textContent = 'Reset progress';
     drawProg();
+    header();
   });
   drawProg();
   next();

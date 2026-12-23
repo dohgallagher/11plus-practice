@@ -21,27 +21,36 @@ RULES.push({id:'letter-bridge',week:2,from:'Missing letter (Q3–5)',title:'One 
 
 /* --- Number sequences (focus: two sequences taking turns) --- */
 function seqStep(kind,v,i){return kind[0]==='+'?v+kind[1]:kind[0]==='-'?v-kind[1]:kind[0]==='x'?v*kind[1]:kind[0]==='g'?v+kind[1]+i*kind[2]:v}
-const stepTxt=k=>k[0]==='+'?`add ${k[1]}`:k[0]==='-'?`take away ${k[1]}`:k[0]==='x'?`multiply by ${k[1]}`:`add ${k[1]}, then ${k[1]+k[2]}, then ${k[1]+2*k[2]}…`;
+const stepTxt=k=>k[0]==='+'?`add ${k[1]}`:k[0]==='-'?`take away ${k[1]}`:k[0]==='x'?`multiply by ${k[1]}`:k[0]==='c'?'stays the same':`add ${k[1]}, then ${k[1]+k[2]}, then ${k[1]+2*k[2]}…`;
 function interleaved(lv){
   for(;;){
-    const kinds=lv===1?[['+',ri(1,5)],['+',ri(2,6)]]
-      :lv===2?shuffle([['+',ri(2,7)],pick([['-',ri(1,4)],['x',2],['+',ri(8,12)]])])
-      :shuffle([pick([['x',2],['x',3],['g',1,1]]),pick([['-',ri(2,6)],['+',ri(3,9)],['g',2,2]])]);
-    const st=[ri(1,lv===3?6:12),ri(1,lv===3?20:15)];if(kinds.some(k=>k[0]==='-'))st[kinds.findIndex(k=>k[0]==='-')]+=ri(20,35);
+    const kinds=lv===1?pick([[['+',ri(1,5)],['+',ri(2,6)]],[['+',ri(2,5)],['c']],[['+',ri(2,6)],['-',ri(1,3)]]])
+      :lv===2?shuffle([['+',ri(2,7)],pick([['-',ri(1,4)],['x',2],['+',ri(8,12)],['c']])])
+      :shuffle([pick([['x',2],['x',3],['g',1,1]]),pick([['-',ri(2,6)],['+',ri(3,9)],['g',2,2],['x',2]])]);
+    if(kinds[0][0]==='x'&&kinds[1][0]==='x')continue;
+    const st=[ri(1,lv===3?6:12),ri(1,lv===3?20:15)];
+    kinds.forEach((k,j)=>{if(k[0]==='-')st[j]+=ri(20,35);if(k[0]==='c')st[j]=ri(10,50)});
     const n=ri(6,8),terms=[],sub=[[st[0]],[st[1]]];
-    while(sub[0].length+sub[1].length<n+1){for(const j of[0,1]){const s=sub[j];s.push(seqStep(kinds[j],s[s.length-1],s.length-1))}}
+    while(sub[0].length+sub[1].length<n+1){for(let j=0;j<2;j++){const s=sub[j];s.push(seqStep(kinds[j],s[s.length-1],s.length-1))}}
     for(let i=0;i<n+1;i++)terms.push(sub[i%2][Math.floor(i/2)]);
-    const ans=terms[n],shown=terms.slice(0,n);
-    if(terms.some(t=>t<0||t>400)||new Set(shown).size<4)continue;
-    const odd=shown.filter((_,i)=>i%2===0),even=shown.filter((_,i)=>i%2===1),nextIsOdd=n%2===0;
-    return{shown,ans,solution:`Two sequences take turns. 1st, 3rd, 5th… terms: ${odd.join(', ')} (${stepTxt(kinds[0])}). 2nd, 4th, 6th… terms: ${even.join(', ')} (${stepTxt(kinds[1])}). The next term belongs to the ${nextIsOdd?'first':'second'} sequence, so it is <b>${ans}</b>.`}
+    if(terms.some(t=>t<0||t>400)||new Set(terms).size<4)continue;
+    // From medium up, sometimes the gap is in the middle rather than at the end
+    const simple=kinds.every(k=>k[0]!=='g');
+    let gap=lv>=2&&simple&&chance(.35)?ri(3,n-1):n;
+    if(gap<n&&Math.floor((n-gap%2)/2)+1<4)gap=n; // keep three known terms in the gap's own sequence
+    const ans=terms[gap];
+    const show=terms.slice(0,gap===n?n:n+1).map((t,i)=>i===gap?'( ? )':t);
+    if(gap===n)show.push('( ? )');
+    const odd=terms.filter((_,i)=>i%2===0&&i!==gap&&i<=n),even=terms.filter((_,i)=>i%2===1&&i!==gap&&i<=n),inFirst=gap%2===0;
+    const known=terms.filter((_,i)=>i!==gap&&(gap!==n||i<n));
+    return{shown:show,ans,known,mid:gap!==n,solution:`Two sequences take turns. 1st, 3rd, 5th… terms: ${odd.join(', ')} (${stepTxt(kinds[0])}). 2nd, 4th, 6th… terms: ${even.join(', ')} (${stepTxt(kinds[1])}). The missing number belongs to the ${inFirst?'first':'second'} sequence, so it is <b>${ans}</b>.`}
   }
 }
 function otherSeq(lv){
-  for(;;){const r=otherSeq1(lv);if(r.shown.every(v=>v>=0)&&r.ans>=0)return r}
+  for(;;){const r=otherSeq1(lv);if(r.shown.every(v=>typeof v!=='number'||v>=0)&&r.ans>=0)return r}
 }
 function otherSeq1(lv){
-  const t=pick(lv===1?['alt','grow','plain']:lv===2?['alt','grow','square','tri']:['fib','mulinc','grow2','square']);
+  const t=pick(lv===1?['alt','grow','plain','double']:lv===2?['alt','grow','square','tri','halve','altop']:['fib','mulinc','grow2','square','altop','cube']);
   let s=[],sol='';
   if(t==='plain'){const d=ri(3,9),a=ri(1,20),down=chance(.4);s=Array.apply(null,Array(6)).map((_,i)=>down?a+60-d*i:a+d*i);sol=`${down?'Take away':'Add'} ${d} each time.`}
   if(t==='alt'){const a=ri(3,9),b=ri(1,a-1),x=ri(10,30);s=[x];for(let i=1;i<7;i++)s.push(s[i-1]+(i%2?-a:b));sol=`The steps take turns: take away ${a}, then add ${b}.`;if(chance(.5)){s=[x];for(let i=1;i<7;i++)s.push(s[i-1]+(i%2?a:-b));sol=`The steps take turns: add ${a}, then take away ${b}.`}}
@@ -51,14 +60,18 @@ function otherSeq1(lv){
   if(t==='tri'){s=[1,3,6,10,15,21,28];sol='The gaps grow by one each time: +2, +3, +4, +5, +6… (triangle numbers).'}
   if(t==='fib'){const a=ri(1,6),b=ri(2,10);s=[a,b];for(let i=2;i<7;i++)s.push(s[i-1]+s[i-2]);sol='Each number is the two before it added together.'}
   if(t==='mulinc'){const a=ri(1,4);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]*i);sol='Multiply by 1, then 2, then 3, then 4… each time.'}
-  const ans=s[s.length-1];return{shown:s.slice(0,-1),ans,solution:sol+` The answer is <b>${ans}</b>.`}
+  if(t==='double'){const a=ri(1,5);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]*2);sol='Double the number each time.'}
+  if(t==='halve'){const m=pick([3,5,7,1]);s=[m*64];for(let i=1;i<6;i++)s.push(s[i-1]/2);sol='Halve the number each time.'}
+  if(t==='altop'){const a=ri(1,4),m=pick([2,3]),d=ri(1,5);s=[a];for(let i=1;i<7;i++)s.push(i%2?s[i-1]*m:s[i-1]+d);sol=`The steps take turns: multiply by ${m}, then add ${d}.`;if(s[6]>500){s=[a];for(let i=1;i<6;i++)s.push(i%2?s[i-1]*2:s[i-1]+d);sol=`The steps take turns: multiply by 2, then add ${d}.`}}
+  if(t==='cube'){s=[1,8,27,64,125,216];sol='These are the cube numbers: 1×1×1, 2×2×2, 3×3×3…'}
+  const ans=s[s.length-1];return{shown:s.slice(0,-1).concat(['( ? )']),ans,solution:sol+` The answer is <b>${ans}</b>.`}
 }
 RULES.push({id:'number-sequence',week:2,from:'Number sequences (Q19–24)',title:'Number sequences, especially two taking turns',verbal:true,
  make(lv){
   const q=chance(.55)?interleaved(lv):otherSeq(lv);
   return{mode:'input',inputmode:'numeric',maxlength:5,
-    prompt:'Find the number that continues the sequence in the best way.',
-    stem:`<span class="w seq">${q.shown.join(', ')}, ( ? )</span>`,answer:String(q.ans),solution:q.solution,
+    prompt:q.mid?'Find the missing number in the sequence.':'Find the number that continues the sequence in the best way.',
+    stem:`<span class="w seq">${q.shown.join(', ')}</span>`,answer:String(q.ans),solution:q.solution,
     explain:'Write the gaps between the numbers underneath. If the gaps make no pattern, look at every OTHER number: often there are two separate sequences taking turns (1st, 3rd, 5th… and 2nd, 4th, 6th…). Then work out which of the two the next number belongs to.'}
  }});
 
@@ -90,6 +103,45 @@ const WA=[
  ['humble',['modest','bow','servant'],'arrogant',['conceited','mirror','trumpet'],3],
  ['vague',['unclear','shrug','cloud'],'precise',['exact','needle','compass'],3],
  ['eager',['keen','queue','race'],'reluctant',['unwilling','umbrella','sigh'],3],
+ ['loud',['noisy','drum','ears'],'quiet',['silent','library','mouse'],1],
+ ['clean',['spotless','soap','bath'],'dirty',['filthy','mud','pig'],1],
+ ['kind',['caring','nurse','gift'],'cruel',['unkind','witch','cage'],1],
+ ['dark',['gloomy','night','bat'],'bright',['shining','sun','torch'],1],
+ ['tidy',['neat','bedroom','drawer'],'messy',['untidy','paint','toddler'],1],
+ ['easy',['simple','sum','game'],'hard',['difficult','rock','test'],1],
+ ['funny',['amusing','joke','clown'],'serious',['solemn','teacher','frown'],2],
+ ['ordinary',['normal','bus','grey'],'unusual',['strange','alien','purple'],2],
+ ['shy',['timid','mouse','blush'],'confident',['assured','stage','speech'],2],
+ ['danger',['peril','shark','sign'],'safety',['security','helmet','belt'],2],
+ ['gather',['collect','basket','shells'],'scatter',['spread','seeds','wind'],2],
+ ['permit',['allow','driver','gate'],'forbid',['ban','sign','frown'],2],
+ ['attack',['assault','sword','army'],'defend',['protect','castle','goalkeeper'],2],
+ ['shut',['closed','door','lock'],'open',['ajar','window','key'],2],
+ ['damp',['moist','towel','rain'],'arid',['dry','desert','camel'],3],
+ ['praise',['compliment','medal','clap'],'criticise',['condemn','judge','pen'],3],
+ ['brief',['concise','case','pants'],'lengthy',['prolonged','queue','giraffe'],3],
+ ['frequent',['regular','train','visit'],'rare',['uncommon','steak','gem'],3],
+ ['fragile',['delicate','glass','egg'],'sturdy',['robust','table','oak'],3],
+ ['ally',['friend','army','team'],'enemy',['foe','war','battle'],3],
+ ['transparent',['clear','window','glass'],'opaque',['murky','wall','curtain'],3],
+ ['innocent',['blameless','baby','lamb'],'guilty',['culpable','prison','thief'],3],
+ ['hasty',['hurried','rush','sprint'],'leisurely',['unhurried','stroll','hammock'],3],
+ ['cow',['calf','milk','field'],'hen',['chick','egg','barn'],1,'A young cow is a calf; a young hen is a chick.'],
+ ['bear',['cub','honey','forest'],'frog',['tadpole','pond','lily'],2,'A young bear is a cub; a young frog is a tadpole.'],
+ ['fox',['den','tail','hen'],'dog',['kennel','bone','lead'],1,'A fox lives in a den; a dog lives in a kennel.'],
+ ['spider',['web','fly','legs'],'eagle',['eyrie','feather','sky'],3,'A spider lives in a web; an eagle lives in an eyrie.'],
+ ['sheep',['flock','wool','field'],'cow',['herd','milk','barn'],1,'A group of sheep is a flock; a group of cows is a herd.'],
+ ['ship',['fleet','sail','sea'],'star',['constellation','sky','shine'],3,'A group of ships is a fleet; a group of stars is a constellation.'],
+ ['dog',['bark','tail','bone'],'lion',['roar','mane','cage'],1,'A dog barks; a lion roars.'],
+ ['duck',['quack','pond','bread'],'owl',['hoot','tree','night'],1,'A duck quacks; an owl hoots.'],
+ ['snake',['hiss','skin','fang'],'horse',['neigh','hoof','saddle'],2,'A snake hisses; a horse neighs.'],
+ ['painter',['brush','ladder','wall'],'writer',['pen','book','desk'],2,'A painter works with a brush; a writer works with a pen.'],
+ ['baker',['bread','oven','apron'],'author',['book','pen','library'],2,'A baker makes bread; an author makes a book.'],
+ ['leaf',['tree','green','autumn'],'feather',['bird','pillow','light'],2,'A leaf is part of a tree; a feather is part of a bird.'],
+ ['north',['south','compass','cold'],'left',['right','hand','turn'],1,'South is the opposite of north; right is the opposite of left.'],
+ ['bull',['cow','horn','field'],'cockerel',['hen','egg','dawn'],2,'A bull is male and a cow is female; a cockerel is male and a hen is female.'],
+ ['nephew',['niece','uncle','cousin'],'son',['daughter','father','baby'],2,'A nephew is a boy and a niece is a girl; a son is a boy and a daughter is a girl.'],
+ ['warm',['hot','sun','jumper'],'cool',['freezing','ice','fan'],3,'Hot is a stronger way of saying warm; freezing is a stronger way of saying cool.'],
  ['dog',['puppy','bark','sofa'],'horse',['foal','field','apple'],1,'A young dog is a puppy; a young horse is a foal.'],
  ['cat',['kitten','purr','basket'],'sheep',['lamb','farm','cloud'],1,'A young cat is a kitten; a young sheep is a lamb.'],
  ['swan',['cygnet','lake','white'],'deer',['fawn','antler','park'],3,'A young swan is a cygnet; a young deer is a fawn.'],
