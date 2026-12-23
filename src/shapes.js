@@ -47,7 +47,7 @@ const A1V={
  'black-white':{t:'Count the black shapes and the white shapes. There are always the same number of each (ignore the grey ones).'},
  'lines-sides':{t:'Count the straight lines crossing the picture. There are always as many lines as the shape has sides.'},
  'points-sides':{t:'Count the points on the star and the sides of the shape around it. They are always the same number.'}};
-RULES.push({id:'lines-points',week:1,from:'Most like the two (Q3)',title:'Count one thing = count another',
+RULES.push({id:'lines-points',same:['v'],week:1,from:'Most like the two (Q3)',title:'Count one thing = count another',
  formats:['like2','like3','odd'],
  ctx:()=>({v:pick(Object.keys(A1V))}),
  explain:c=>A1V[c.v].t+' Colours, sizes and directions don\'t matter.',
@@ -96,7 +96,7 @@ function A1(v,ok){
 
 /* --- A2: inside shape's sides compared with outside shape's sides --- */
 const relTxt=d=>({'-1':'one fewer side','1':'one more side','-2':'two fewer sides','2':'two more sides','0':'the same number of sides'})[d];
-RULES.push({id:'one-fewer-side',week:1,from:'Most like the two (Q4)',title:'Inside shape vs outside shape: count the sides',
+RULES.push({id:'one-fewer-side',same:['d'],week:1,from:'Most like the two (Q4)',title:'Inside shape vs outside shape: count the sides',
  formats:['like2','like3','odd'],
  ctx:()=>({d:pick([-1,-1,1,-2,2,0])}),
  explain:c=>`Count the sides of the outside shape and the inside shape. The inside shape always has ${relTxt(c.d).toUpperCase()} than the outside shape. Arrows and shading are just there to distract you.`,
@@ -119,7 +119,7 @@ const B1S={
   hexagon:(x,y,r,t)=>ngon(6,x,y,r,t),'4-point star':(x,y,r,t)=>starP(4,x,y,r*1.15,r*.45,t),'5-point star':(x,y,r,t)=>starP(5,x,y,r*1.1,r*.5,t),
   rectangle:(x,y,r,t)=>[[-1.3,-.65],[1.3,-.65],[1.3,.65],[-1.3,.65]].map(([a,b])=>[x+r*(a*Math.cos(t)-b*Math.sin(t)),y+r*(a*Math.sin(t)+b*Math.cos(t))])};
 const B1V={pair:'where the TWO MATCHING shapes overlap (and nowhere else)',odd:'where the DIFFERENT shape overlaps one of the matching shapes',all:'where ALL THREE shapes overlap'};
-RULES.push({id:'overlap-matching',week:1,from:'Odd one out (Q10)',title:'Which overlap is shaded',
+RULES.push({id:'overlap-matching',same:['v'],week:1,from:'Odd one out (Q10)',title:'Which overlap is shaded',
  formats:['odd','like3'],
  ctx:()=>({v:pick(['pair','pair','odd','all'])}),
  explain:c=>`Each picture has two shapes that are the same (they can be different sizes or turned) and one different shape. The black part is always ${B1V[c.v]}. Check which outlines surround the black part.`,
@@ -159,7 +159,7 @@ const GREY_CURVED=[
   ()=>`<ellipse rx="11" ry="6.5" fill="${G}" ${S(1.6)}/>`,
   ()=>`<path d="M-6 -9 L-6 9 L0 9 A9 9 0 0 0 0 -9 Z" fill="${G}" ${S(1.6)}/>`,
   ()=>`<path d="M-7 7 L-7 -9 A16 16 0 0 1 9 7 Z" fill="${G}" ${S(1.6)}/>`];
-RULES.push({id:'curve-match',week:1,from:'Odd one out (Q9)',title:'Thick line and grey shape: curved or straight',
+RULES.push({id:'curve-match',same:['v'],week:1,from:'Odd one out (Q9)',title:'Thick line and grey shape: curved or straight',
  formats:['odd','like3'],
  ctx:()=>({v:pick(['same','same','opposite'])}),
  explain:c=>c.v==='same'?'Look at the thick black line and the small grey shape together. If the line is curved, the grey shape has a curved edge. If the line is made of straight pieces, the grey shape has only straight sides.'
@@ -222,20 +222,20 @@ const C1T=[
 RULES.push({id:'half-turn',week:1,from:'Shape analogy (Q3)',title:'Turn or flip the whole picture',
  formats:['analogy'],
  explain:q=>`The first picture makes ${q.T.n} to become the second. EVERYTHING changes together: the shape, the line, its end marks and the thick bar. Do exactly the same to the third picture. `+(q.T.mir?'A mirror image is not the same as a turn: check the shape itself, not just the line.':'A turn is not the same as a mirror image, and check the angle: 45°, 90° and 180° all look different.'),
- analogy(){
-  const T=pick([C1T[0],C1T[0],...C1T.slice(1)]);
+ analogy(force){
+  const T=force&&force.T!=null?C1T[force.T]:pick([C1T[0],C1T[0],...C1T.slice(1)]);
   const [s1,s2]=shuffle(Object.keys(C1SHAPES)).slice(0,2),al=()=>pick([30,40,50,60,120,135,150])*D;
   const X1={shape:s1,al:al(),barEnd:pick([1,-1])},X2={shape:s2,al:al(),barEnd:pick([1,-1])};
   const F1=c1Fig(X1),F2=c1Fig(X2);
-  if(c1Sig(F1,T.M,T.M)===c1Sig(F1,IDM,IDM))return this.analogy();
+  if(c1Sig(F1,T.M,T.M)===c1Sig(F1,IDM,IDM))return this.analogy(force);
   const sigs=new Set([c1Sig(F2,T.M,T.M),c1Sig(F2,IDM,IDM)]);
   const pool=shuffle([...C1T.filter(o=>o!==T).map(o=>({M:[o.M,o.M],why:`This is ${o.n}, not ${T.n}.`})),
     {M:[T.M,IDM],why:'The shape has changed, but the line and its end marks have not.'},
     {M:[IDM,T.M],why:'The line has changed, but the shape has not.'}]);
   const wrongs=[];
   for(const o of pool){if(wrongs.length===4)break;const sg=c1Sig(F2,o.M[0],o.M[1]);if(sigs.has(sg))continue;sigs.add(sg);wrongs.push({svg:c1Render(F2,o.M[0],o.M[1]),why:o.why})}
-  if(wrongs.length<4)return this.analogy();
-  return{a:c1Render(F1,IDM,IDM),b:c1Render(F1,T.M,T.M),c:c1Render(F2,IDM,IDM),answer:{svg:c1Render(F2,T.M,T.M),why:`The whole picture has made ${T.n}.`},wrongs,T}
+  if(wrongs.length<4)return this.analogy(force);
+  return{a:c1Render(F1,IDM,IDM),b:c1Render(F1,T.M,T.M),c:c1Render(F2,IDM,IDM),answer:{svg:c1Render(F2,T.M,T.M),why:`The whole picture has made ${T.n}.`},wrongs,T,idea:{T:C1T.indexOf(T)}}
  }});
 
 /* --- C2: turn by some angle; stripes turn too; plus one extra change (outline or size) --- */
@@ -253,8 +253,8 @@ const c2Key=s=>[((s.phi%360)+360)%360,(((s.phi+s.th)%180)+180)%180,s.s.toFixed(2
 RULES.push({id:'quarter-turn-hatch',week:1,from:'Shape analogy (Q4)',title:'Turn with the stripes, plus one more change',
  formats:['analogy'],
  explain:q=>`The shape makes ${turnTxt(q.rot)}, and the stripes inside turn WITH it. `+(q.change==='outline'?`The outer line also changes from ${q.from} to ${q.to}, and the size stays the same.`:`It also gets ${q.f>1?'BIGGER':'SMALLER'}, and the outer line stays the same.`)+' Check every change before you choose.',
- analogy(){
-  const rot=pick([90,-90,90,-90,180,45,-45,135,-135]),change=pick(['outline','outline','size']),d0=chance(.5),[sa,sc]=shuffle(Object.keys(C2SHAPES)).slice(0,2);
+ analogy(force){
+  const rot=force?force.rot:pick([90,-90,90,-90,180,45,-45,135,-135]),change=force?force.change:pick(['outline','outline','size']),d0=chance(.5),[sa,sc]=shuffle(Object.keys(C2SHAPES)).slice(0,2);
   const f=change==='size'?pick([1.4,1/1.4]):1;
   const sz=()=>change==='size'?(f>1?pick([.75,.85]):pick([1.2,1.3])):pick([.9,1,1.3]);
   const ang=()=>pick([0,45,90,135,180,225,270,315]);
@@ -274,7 +274,7 @@ RULES.push({id:'quarter-turn-hatch',week:1,from:'Shape analogy (Q4)',title:'Turn
     change==='size'?[{...ans,dashed:!d0},'The outer line has changed. Only the size should change.']:null].filter(Boolean));
   for(const[st,why]of pool)add(st,why);
   return{a:c2Fig(A),b:c2Fig(B),c:c2Fig(C),answer:{svg:c2Fig(ans),why:'Turned the right amount, stripes turned too, and the extra change is right.'},wrongs,
-    rot,change,f,from:d0?'dashed':'solid',to:d0?'solid':'dashed'}
+    rot,change,f,from:d0?'dashed':'solid',to:d0?'solid':'dashed',idea:{rot,change}}
  }});
 
 /* --- D1: a black/white pair of one small shape + a small white fraction (½ ⅓ ¼ ⅙) of the big shape --- */
@@ -300,7 +300,7 @@ const FR={2:'half',3:'third',4:'quarter',6:'sixth'},canCut=(b,k)=>BIG[b].circle|
 function piece(bn,k){const P=BIG[bn].P(),cand=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length];cand.push(Math.atan2(p[1],p[0]),Math.atan2((p[1]+q[1])/2,(p[0]+q[0])/2))});
   const W=wedge(P,BIG[bn].circle?pick([0,Math.PI/2,Math.PI/4]):pick(cand),k),c=centroid(W);return W.map(([x,y])=>[x-c[0],y-c[1]])}
 const tf=(P,x,y,rot,k=1)=>P.map(([a,b])=>[x+k*(a*Math.cos(rot)-b*Math.sin(rot)),y+k*(a*Math.sin(rot)+b*Math.cos(rot))]);
-RULES.push({id:'black-copy',week:1,from:'Best matches the three (Q8)',title:'Black-and-white pair plus a fraction of the big shape',
+RULES.push({id:'black-copy',same:['k'],week:1,from:'Best matches the three (Q8)',title:'Black-and-white pair plus a fraction of the big shape',
  formats:['like3','like2','odd'],
  ctx:()=>({k:pick([2,2,3,4,4,6])}),
  explain:c=>`Each picture needs TWO things: a small shape that appears twice, once black and once white (same shape and size), AND a small white shape that is exactly a ${FR[c.k].toUpperCase()} of the big shape (shrunk and maybe turned). Check both before you choose.`,
@@ -338,7 +338,7 @@ const LAYER={
   triangle:{n:'grey triangle',d:()=>poly(ngon(3,0,2,15),`fill="${G}" ${S(2)}`)}};
 const PAIRINGS=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
 const legal=(v,f,b)=>!((v==='top'||v==='topbottom')&&b===0)&&!((v==='bottom'||v==='topbottom')&&f===3)&&!(v==='full'&&f>b);
-RULES.push({id:'layer-order',week:1,from:'Best matches the three (Q9)',title:'Which shape is on top',
+RULES.push({id:'layer-order',same:['v'],week:1,from:'Best matches the three (Q9)',title:'Which shape is on top',
  formats:['like3','odd'],
  ctx:()=>({order:shuffle(Object.keys(LAYER)).slice(0,4),v:pick(['topbottom','topbottom','top','bottom','full'])}),
  explain:c=>{const n=i=>LAYER[c.order[i]].n;const pre='Look at which shape is on top wherever two shapes overlap. ';

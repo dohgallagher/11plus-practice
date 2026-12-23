@@ -130,7 +130,7 @@ section.prog h2{font-size:22px;margin:0 0 4px}
       <span><label for="lvl">Word and number difficulty</label><select id="lvl"><option value="auto">Automatic</option><option value="1">Easier</option><option value="2">Medium</option><option value="3">Harder</option></select></span>
       <span><label for="nm">Name for "well done"</label><input id="nm" type="text" maxlength="20" autocomplete="off" placeholder="optional"></span>
     </div>
-    <p class="hint">Types that go wrong more often come up more often, and a missed type comes back three puzzles later. On automatic, word and number puzzles get harder after three right in a row and easier after a mistake. Everything is saved on this device only.</p>
+    <p class="hint">Types that go wrong more often come up more often, and a missed idea comes back three puzzles later as a new question using the same rule. Recent word puzzles are not repeated. On automatic, word and number puzzles get harder after three right in a row and easier after a mistake. Everything is saved on this device only.</p>
     <button class="btn ghost" id="reset" type="button">Reset progress</button>
   </div>
   <div id="qa"></div>
@@ -820,14 +820,36 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       why
     };
   };
+  var fresh = function fresh(id, pool, key) {
+    var rec = REC[id] || (REC[id] = []);
+    var p = pool.filter(function (q) {
+      return rec.indexOf(key(q)) < 0;
+    });
+    if (!p.length) {
+      var by = function by(k) {
+        return rec.indexOf(key(k));
+      };
+      p = pool.slice().sort(function (a, b) {
+        return by(a) - by(b);
+      }).slice(0, Math.max(1, Math.ceil(pool.length / 4)));
+    }
+    var q = pick(p);
+    rec.push(key(q));
+    if (rec.length > Math.min(40, Math.floor(pool.length * .6))) rec.shift();
+    return q;
+  };
   /* --- Number sequences (focus: two sequences taking turns) --- */
   var seqStep = function seqStep(kind, v, i) {
     return kind[0] === '+' ? v + kind[1] : kind[0] === '-' ? v - kind[1] : kind[0] === 'x' ? v * kind[1] : kind[0] === 'g' ? v + kind[1] + i * kind[2] : v;
   };
-  var interleaved = function interleaved(lv) {
+  var interleaved = function interleaved(lv, pat) {
     var _loop6 = function _loop6() {
         var kinds = lv === 1 ? pick([[['+', ri(1, 5)], ['+', ri(2, 6)]], [['+', ri(2, 5)], ['c']], [['+', ri(2, 6)], ['-', ri(1, 3)]]]) : lv === 2 ? shuffle([['+', ri(2, 7)], pick([['-', ri(1, 4)], ['x', 2], ['+', ri(8, 12)], ['c']])]) : shuffle([pick([['x', 2], ['x', 3], ['g', 1, 1]]), pick([['-', ri(2, 6)], ['+', ri(3, 9)], ['g', 2, 2], ['x', 2]])]);
         if (kinds[0][0] === 'x' && kinds[1][0] === 'x') return 0; // continue
+        var sig = kinds.map(function (k) {
+          return k[0];
+        }).sort().join('');
+        if (pat && pat.sig !== sig && tries < 400) return 0; // continue
         var st = [ri(1, lv === 3 ? 6 : 12), ri(1, lv === 3 ? 20 : 15)];
         kinds.forEach(function (k, j) {
           if (k[0] === '-') st[j] += ri(20, 35);
@@ -850,8 +872,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         var simple = kinds.every(function (k) {
           return k[0] !== 'g';
         });
-        var gap = lv >= 2 && simple && chance(.35) ? ri(3, n - 1) : n;
+        var gap = pat && pat.mid != null ? pat.mid && simple ? ri(3, n - 1) : n : lv >= 2 && simple && chance(.35) ? ri(3, n - 1) : n;
         if (gap < n && Math.floor((n - gap % 2) / 2) + 1 < 4) gap = n; // keep three known terms in the gap's own sequence
+        if (pat && pat.mid && gap === n && simple && tries < 400) return 0; // continue
         var ans = terms[gap];
         var show = terms.slice(0, gap === n ? n : n + 1).map(function (t, i) {
           return i === gap ? '( ? )' : t;
@@ -869,6 +892,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         });
         return {
           v: {
+            idea: {
+              kind: 'int',
+              sig,
+              mid: gap !== n
+            },
             shown: show,
             ans,
             known,
@@ -878,22 +906,22 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         };
       },
       _ret5;
-    for (;;) {
+    for (var tries = 0;; tries++) {
       _ret5 = _loop6();
       if (_ret5 === 0) continue;
       if (_ret5) return _ret5.v;
     }
   };
-  var otherSeq = function otherSeq(lv) {
+  var otherSeq = function otherSeq(lv, t) {
     for (;;) {
-      var r = otherSeq1(lv);
+      var r = otherSeq1(lv, t);
       if (r.shown.every(function (v) {
         return typeof v !== 'number' || v >= 0;
       }) && r.ans >= 0) return r;
     }
   };
-  var otherSeq1 = function otherSeq1(lv) {
-    var t = pick(lv === 1 ? ['alt', 'grow', 'plain', 'double'] : lv === 2 ? ['alt', 'grow', 'square', 'tri', 'halve', 'altop'] : ['fib', 'mulinc', 'grow2', 'square', 'altop', 'cube']);
+  var otherSeq1 = function otherSeq1(lv, force) {
+    var t = force || pick(lv === 1 ? ['alt', 'grow', 'plain', 'double'] : lv === 2 ? ['alt', 'grow', 'square', 'tri', 'halve', 'altop'] : ['fib', 'mulinc', 'grow2', 'square', 'altop', 'cube']);
     var s = [],
       sol = '';
     if (t === 'plain') {
@@ -935,15 +963,21 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       sol = 'The gaps are square numbers: 1, 4, 9, 16, 25… so next add 36.';
     }
     if (t === 'square') {
-      var off = pick([0, 1, -1, 2]);
-      s = [1, 2, 3, 4, 5, 6, 7].map(function (n) {
-        return n * n + off;
+      var off = pick([0, 1, -1, 2, 3]),
+        st = ri(1, 3);
+      s = [0, 1, 2, 3, 4, 5, 6].map(function (n) {
+        return (n + st) * (n + st) + off;
       });
-      sol = "These are the square numbers".concat(off ? " ".concat(off > 0 ? 'plus' : 'minus', " ").concat(Math.abs(off)) : '', ": 1\xD71, 2\xD72, 3\xD73\u2026");
+      sol = "These are the square numbers".concat(off ? " ".concat(off > 0 ? 'plus' : 'minus', " ").concat(Math.abs(off)) : '', ": ").concat(st, "\xD7").concat(st, ", ").concat(st + 1, "\xD7").concat(st + 1, ", ").concat(st + 2, "\xD7").concat(st + 2, "\u2026");
     }
     if (t === 'tri') {
-      s = [1, 3, 6, 10, 15, 21, 28];
-      sol = 'The gaps grow by one each time: +2, +3, +4, +5, +6… (triangle numbers).';
+      var _st = ri(0, 3),
+        _off = pick([0, 0, 1, 2, 5]),
+        T = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55].map(function (v) {
+          return v + _off;
+        });
+      s = T.slice(_st, _st + 7);
+      sol = "The gaps grow by one each time: +".concat(_st + 2, ", +").concat(_st + 3, ", +").concat(_st + 4, "\u2026 (triangle numbers").concat(_off ? " plus ".concat(_off) : '', ").");
     }
     if (t === 'fib') {
       var _a5 = ri(1, 6),
@@ -965,8 +999,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       sol = 'Double the number each time.';
     }
     if (t === 'halve') {
-      var m = pick([3, 5, 7, 1]);
-      s = [m * 64];
+      var m = pick([1, 3, 5, 7, 9, 11, 13]);
+      s = [m * pick([32, 64])];
       for (var _i9 = 1; _i9 < 6; _i9++) s.push(s[_i9 - 1] / 2);
       sol = 'Halve the number each time.';
     }
@@ -984,19 +1018,32 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       }
     }
     if (t === 'cube') {
-      s = [1, 8, 27, 64, 125, 216];
-      sol = 'These are the cube numbers: 1×1×1, 2×2×2, 3×3×3…';
+      var _st2 = ri(1, 2),
+        _off2 = pick([0, 0, 1, -1, 2]);
+      s = [1, 2, 3, 4, 5, 6, 7].slice(_st2 - 1, _st2 + 5).map(function (n) {
+        return n * n * n + _off2;
+      });
+      sol = "These are the cube numbers".concat(_off2 ? " ".concat(_off2 > 0 ? 'plus' : 'minus', " ").concat(Math.abs(_off2)) : '', ": 1\xD71\xD71, 2\xD72\xD72, 3\xD73\xD73\u2026");
     }
     var ans = s[s.length - 1];
     return {
+      idea: {
+        kind: 'other',
+        t
+      },
       shown: s.slice(0, -1).concat(['( ? )']),
       ans,
       solution: sol + " The answer is <b>".concat(ans, "</b>.")
     };
   };
-  var buildQuestion = function buildQuestion(rule, format) {
+  var waKind = function waKind(q) {
+    var e = q[5];
+    if (!e) return 'synonyms of opposites';
+    return /young/.test(e) ? 'young animals' : /lives in/.test(e) ? 'animal homes' : /group of/.test(e) ? 'groups' : /male|girl/.test(e) ? 'male and female' : /works in/.test(e) ? 'workplaces' : /works with|makes/.test(e) ? 'what people use or make' : /opposite/.test(e) ? 'opposites' : /part of/.test(e) ? 'part of a whole' : /stronger/.test(e) ? 'stronger words' : 'animal sounds';
+  };
+  var buildQuestion = function buildQuestion(rule, format, force) {
     if (format === 'analogy') {
-      var q = rule.analogy();
+      var q = rule.analogy(force);
       var _opts = shuffle([Object.assign({}, q.answer, {
         ok: true
       })].concat(q.wrongs));
@@ -1007,10 +1054,16 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         b: q.b,
         c: q.c,
         opts: _opts,
-        explain: rule.explain(q)
+        explain: rule.explain(q),
+        idea: q.idea
       };
     }
-    var ctx = rule.ctx ? rule.ctx() : {};
+    var ctx = rule.ctx ? rule.ctx() : {},
+      idea = {};
+    (rule.same || []).forEach(function (k) {
+      if (force && force[k] !== undefined) ctx[k] = force[k];
+      idea[k] = ctx[k];
+    });
     if (format === 'odd') {
       var _opts2 = shuffle([0, 1, 2, 3].map(function (i) {
         return rule.fit(ctx, i);
@@ -1021,7 +1074,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         rule,
         format,
         opts: _opts2,
-        explain: rule.explain(ctx)
+        explain: rule.explain(ctx),
+        idea
       };
     }
     var n = format === 'like3' ? 3 : 2,
@@ -1037,7 +1091,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       format,
       ex,
       opts,
-      explain: rule.explain(ctx)
+      explain: rule.explain(ctx),
+      idea
     };
   }; //GEN-END
   /* ===== Progress (this device only) ===== */
@@ -1056,23 +1111,24 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     return sel === 'all' || sel === r.id || sel === 'shapes' && !r.verbal || sel === 'words' && r.verbal;
   };
   var chooseRule = function chooseRule() {
-    var _loop7 = function _loop7(k) {
+    var _loop7 = function _loop7() {
         if (retry[k].due <= sess.n) {
-          var r = RULES.filter(function (x) {
-            return x.id === retry[k].id;
-          })[0];
+          var it = retry[k],
+            r = RULES.filter(function (x) {
+              return x.id === it.id;
+            })[0];
           retry.splice(k, 1);
           if (r && inPool(r)) return {
             v: {
               r,
-              again: true
+              again: it
             }
           };
         }
       },
       _ret6;
     for (var k = 0; k < retry.length; k++) {
-      _ret6 = _loop7(k);
+      _ret6 = _loop7();
       if (_ret6) return _ret6.v;
     }
     var sel = $('pick').value;
@@ -1171,7 +1227,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   var render = function render(again) {
     var q = cur,
-      tagAgain = again ? "<div class=\"again\">\u21BB Another go at this type</div>" : '';
+      tagAgain = again ? "<div class=\"again\">\u21BB Same idea as one you missed a moment ago</div>" : '';
     if (q.format === 'verbal') {
       var v = q.v;
       var body;
@@ -1201,15 +1257,23 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var c = chooseRule(),
       r = c.r;
     last = r.id;
+    var ag = c.again;
     if (r.verbal) {
-      var lv = levelFor(r);
+      var lv = ag ? Math.min(ag.lv, levelFor(r) + 1) : levelFor(r);
+      var v = r.make(lv, ag && ag.idea);
+      for (var t = 0; ag && t < 20 && vKey(v) === ag.key; t++) v = r.make(lv, ag.idea);
       cur = {
         rule: r,
         format: 'verbal',
         lv,
-        v: r.make(lv)
+        v,
+        idea: v.idea
       };
-    } else cur = buildQuestion(r, chooseFormat(r));
+    } else {
+      var f = chooseFormat(r);
+      if (ag && r.formats && r.formats.length > 1) for (var _t = 0; _t < 6 && f === ag.format; _t++) f = pick(r.formats);
+      cur = buildQuestion(r, f, ag && ag.idea);
+    }
     done = false;
     render(c.again);
     header();
@@ -1238,7 +1302,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         return x.id === cur.rule.id;
       })) retry.push({
         id: cur.rule.id,
-        due: sess.n + 3
+        due: sess.n + 3,
+        idea: cur.idea,
+        lv: cur.lv,
+        format: cur.format,
+        key: cur.v ? vKey(cur.v) : ''
       });
     }
     var before = stickersEarned();
@@ -1275,7 +1343,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     if (sc.gain) extra += "<div class=\"gain pop\">+".concat(sc.gain, " \u2605").concat(sc.bonus ? " \xB7 ".concat(sess.streak, " in a row bonus!") : '', "</div>");
     if (sc.newSticker) extra += "<div class=\"gain pop\">New sticker: ".concat(STICKERS[stickersEarned() - 1], "!</div>");
     if (sc.goal) extra += "<div class=\"gain pop\">Daily goal done! \uD83D\uDD25</div>";
-    if (!ok) extra += "<p class=\"soft\">This is exactly the kind we're practising. One like it will come back soon for another go.</p>";
+    if (!ok) extra += "<p class=\"soft\">This is exactly the kind we're practising. A new one using the same idea will come back in a few puzzles.</p>";
     var last = round.i >= ROUND;
     $('fb').innerHTML = "<div class=\"fb ".concat(ok ? 'good' : 'poor', "\"><h2>").concat(head, "</h2>").concat(extra).concat(body, "<span class=\"tag\">").concat(cur.rule.title, "</span>").concat(lvTag, "<br>\n    <button class=\"btn\" id=\"nx\" type=\"button\">").concat(last ? 'See my round ★' : 'Next puzzle', "</button></div>");
     if (sc.newSticker || sc.goal) confetti(24);
@@ -1512,6 +1580,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   RULES.push({
     id: 'lines-points',
+    same: ['v'],
     week: 1,
     from: 'Most like the two (Q3)',
     title: 'Count one thing = count another',
@@ -1551,6 +1620,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   RULES.push({
     id: 'one-fewer-side',
+    same: ['d'],
     week: 1,
     from: 'Most like the two (Q4)',
     title: 'Inside shape vs outside shape: count the sides',
@@ -1605,6 +1675,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   RULES.push({
     id: 'overlap-matching',
+    same: ['v'],
     week: 1,
     from: 'Odd one out (Q10)',
     title: 'Which overlap is shaded',
@@ -1648,6 +1719,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   }];
   RULES.push({
     id: 'curve-match',
+    same: ['v'],
     week: 1,
     from: 'Odd one out (Q9)',
     title: 'Thick line and grey shape: curved or straight',
@@ -1764,8 +1836,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     explain: function explain(q) {
       return "The first picture makes ".concat(q.T.n, " to become the second. EVERYTHING changes together: the shape, the line, its end marks and the thick bar. Do exactly the same to the third picture. ") + (q.T.mir ? 'A mirror image is not the same as a turn: check the shape itself, not just the line.' : 'A turn is not the same as a mirror image, and check the angle: 45°, 90° and 180° all look different.');
     },
-    analogy() {
-      var T = pick([C1T[0], C1T[0]].concat(_toConsumableArray(C1T.slice(1))));
+    analogy(force) {
+      var T = force && force.T != null ? C1T[force.T] : pick([C1T[0], C1T[0]].concat(_toConsumableArray(C1T.slice(1))));
       var _shuffle$slice3 = shuffle(Object.keys(C1SHAPES)).slice(0, 2),
         _shuffle$slice4 = _slicedToArray(_shuffle$slice3, 2),
         s1 = _shuffle$slice4[0],
@@ -1785,7 +1857,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         };
       var F1 = c1Fig(X1),
         F2 = c1Fig(X2);
-      if (c1Sig(F1, T.M, T.M) === c1Sig(F1, IDM, IDM)) return this.analogy();
+      if (c1Sig(F1, T.M, T.M) === c1Sig(F1, IDM, IDM)) return this.analogy(force);
       var sigs = new Set([c1Sig(F2, T.M, T.M), c1Sig(F2, IDM, IDM)]);
       var pool = shuffle([].concat(_toConsumableArray(C1T.filter(function (o) {
         return o !== T;
@@ -1821,7 +1893,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       } finally {
         _iterator3.f();
       }
-      if (wrongs.length < 4) return this.analogy();
+      if (wrongs.length < 4) return this.analogy(force);
       return {
         a: c1Render(F1, IDM, IDM),
         b: c1Render(F1, T.M, T.M),
@@ -1831,7 +1903,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           why: "The whole picture has made ".concat(T.n, ".")
         },
         wrongs,
-        T
+        T,
+        idea: {
+          T: C1T.indexOf(T)
+        }
       };
     }
   });
@@ -1866,9 +1941,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     explain: function explain(q) {
       return "The shape makes ".concat(turnTxt(q.rot), ", and the stripes inside turn WITH it. ") + (q.change === 'outline' ? "The outer line also changes from ".concat(q.from, " to ").concat(q.to, ", and the size stays the same.") : "It also gets ".concat(q.f > 1 ? 'BIGGER' : 'SMALLER', ", and the outer line stays the same.")) + ' Check every change before you choose.';
     },
-    analogy() {
-      var rot = pick([90, -90, 90, -90, 180, 45, -45, 135, -135]),
-        change = pick(['outline', 'outline', 'size']),
+    analogy(force) {
+      var rot = force ? force.rot : pick([90, -90, 90, -90, 180, 45, -45, 135, -135]),
+        change = force ? force.change : pick(['outline', 'outline', 'size']),
         d0 = chance(.5),
         _shuffle$slice5 = shuffle(Object.keys(C2SHAPES)).slice(0, 2),
         _shuffle$slice6 = _slicedToArray(_shuffle$slice5, 2),
@@ -1969,7 +2044,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         change,
         f,
         from: d0 ? 'dashed' : 'solid',
-        to: d0 ? 'solid' : 'dashed'
+        to: d0 ? 'solid' : 'dashed',
+        idea: {
+          rot,
+          change
+        }
       };
     }
   });
@@ -2091,6 +2170,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   RULES.push({
     id: 'black-copy',
+    same: ['k'],
     week: 1,
     from: 'Best matches the three (Q8)',
     title: 'Black-and-white pair plus a fraction of the big shape',
@@ -2148,6 +2228,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   RULES.push({
     id: 'layer-order',
+    same: ['v'],
     week: 1,
     from: 'Best matches the three (Q9)',
     title: 'Which shape is on top',
@@ -2194,6 +2275,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     2: 'medium',
     3: 'harder'
   };
+  /* Recently seen bank items per rule (app.js points REC at saved progress), so the same item isn't drawn again soon */
+  var REC = {};
   var esc = function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return {
@@ -2213,11 +2296,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     from: 'Missing letter (Q3–5)',
     title: 'One letter ends one word and starts the next',
     verbal: true,
-    make(lv) {
+    make(lv, force) {
       var pool = BANK.LB.filter(function (q) {
           return q[5] === lv;
         }),
-        q = pick(pool.length ? pool : BANK.LB),
+        q = fresh('letter-bridge', pool.length ? pool : BANK.LB, function (q) {
+          return q.slice(0, 4).join();
+        }),
         _q = _slicedToArray(q, 5),
         s1 = _q[0],
         t1 = _q[1],
@@ -2225,6 +2310,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         t2 = _q[3],
         L = _q[4];
       return {
+        idea: {},
         mode: 'input',
         inputmode: 'text',
         maxlength: 1,
@@ -2245,9 +2331,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     from: 'Number sequences (Q19–24)',
     title: 'Number sequences, especially two taking turns',
     verbal: true,
-    make(lv) {
-      var q = chance(.55) ? interleaved(lv) : otherSeq(lv);
+    make(lv, force) {
+      var q = force ? force.kind === 'int' ? interleaved(lv, force) : otherSeq(lv, force.t) : chance(.55) ? interleaved(lv) : otherSeq(lv);
       return {
+        idea: q.idea,
         mode: 'input',
         inputmode: 'numeric',
         maxlength: 5,
@@ -2269,11 +2356,18 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     from: 'Word analogies (Q45–49)',
     title: 'Word is to word, as word is to word',
     verbal: true,
-    make(lv) {
-      var pool = WA.filter(function (q) {
-          return q[4] === lv;
+    make(lv, force) {
+      var pool = force ? WA.filter(function (q) {
+        return waKind(q) === force.cat && q[4] <= Math.max(lv, 2);
+      }) : WA.filter(function (q) {
+        return q[4] === lv;
+      });
+      if (force && pool.length < 2) pool = WA.filter(function (q) {
+        return waKind(q) === force.cat;
+      });
+      var q = fresh('word-analogy', pool.length ? pool : WA, function (q) {
+          return q[0] + q[2];
         }),
-        q = pick(pool.length ? pool : WA),
         _q2 = _slicedToArray(q, 6),
         A = _q2[0],
         o1 = _q2[1],
@@ -2283,6 +2377,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       var s1 = shuffle([0, 1, 2]),
         s2 = shuffle([0, 1, 2]);
       return {
+        idea: {
+          cat: waKind(q)
+        },
+        ideaName: waKind(q),
         mode: 'pick',
         prompt: 'Choose one word from each set of brackets to complete the sentence in the most sensible way.',
         parts: ["<b>".concat(A[0].toUpperCase() + A.slice(1), "</b> is to"), s1.map(function (i) {
@@ -2304,11 +2402,15 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     from: 'Make a new word (Q55–59)',
     title: 'Join two words to make a new word',
     verbal: true,
-    make(lv) {
-      var pool = BANK.C.filter(function (c) {
+    make(lv, force) {
+      var pool = force ? BANK.C.filter(function (c) {
+          return !!c[7] === force.snd && (force.snd || c[6] === lv);
+        }) : BANK.C.filter(function (c) {
           return c[6] === lv;
         }),
-        q = pick(pool.length ? pool : BANK.C),
+        q = fresh('compound-word', pool.length ? pool : BANK.C, function (c) {
+          return c[0] + c[1];
+        }),
         _q3 = _slicedToArray(q, 8),
         a = _q3[0],
         b = _q3[1],
@@ -2320,6 +2422,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       var l1 = shuffle([a, x1, x2]),
         l2 = shuffle([b, y1, y2]);
       return {
+        idea: {
+          snd: !!snd
+        },
         mode: 'pick',
         prompt: 'Choose a word from the first set, followed by a word from the second set, that join together to make a new word.',
         parts: ['', l1, '', l2, ''],
@@ -2355,6 +2460,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     meta = {};
   }
   meta.stars = meta.stars || 0;
+  meta.rec = meta.rec || {};
+  REC = meta.rec;
   meta.best = meta.best || 0;
   meta.days = meta.days || {};
   meta.name = meta.name || '';
@@ -2407,6 +2514,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     retry = [];
   var chooseFormat = function chooseFormat(r) {
     return r.verbal ? 'verbal' : r.analogy ? 'analogy' : chance(.7) ? r.formats[0] : pick(r.formats);
+  };
+  var vKey = function vKey(v) {
+    return v.stem ? v.stem : JSON.stringify([v.parts[0], v.parts[2]].concat(v.parts[1].slice().sort(), v.parts[3].slice().sort()));
   };
   var L = 'abcde';
   var fig = function fig(s) {

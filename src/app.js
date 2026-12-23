@@ -4,16 +4,17 @@ const PROMPTS={
   like3:'Which shape on the right goes best with the three shapes on the left?',
   odd:'Which shape is the odd one out?',
   analogy:'The first shape changes into the second. Which shape does the third one change into in the same way?'};
-function buildQuestion(rule,format){
-  if(format==='analogy'){const q=rule.analogy();const opts=shuffle([Object.assign({},q.answer,{ok:true})].concat(q.wrongs));
-    return{rule,format,a:q.a,b:q.b,c:q.c,opts,explain:rule.explain(q)}}
-  const ctx=rule.ctx?rule.ctx():{};
+function buildQuestion(rule,format,force){
+  if(format==='analogy'){const q=rule.analogy(force);const opts=shuffle([Object.assign({},q.answer,{ok:true})].concat(q.wrongs));
+    return{rule,format,a:q.a,b:q.b,c:q.c,opts,explain:rule.explain(q),idea:q.idea}}
+  const ctx=rule.ctx?rule.ctx():{},idea={};
+  (rule.same||[]).forEach(k=>{if(force&&force[k]!==undefined)ctx[k]=force[k];idea[k]=ctx[k]});
   if(format==='odd'){const opts=shuffle([0,1,2,3].map(i=>rule.fit(ctx,i)).concat([Object.assign({},rule.miss(ctx,9),{ok:true})]));
-    return{rule,format,opts,explain:rule.explain(ctx)}}
+    return{rule,format,opts,explain:rule.explain(ctx),idea}}
   const n=format==='like3'?3:2,ex=[];
   for(let i=0;i<n;i++)ex.push(rule.fit(ctx,i).svg);
   const opts=shuffle([Object.assign({},rule.fit(ctx,9),{ok:true})].concat([0,1,2,3].map(()=>rule.miss(ctx,9))));
-  return{rule,format,ex,opts,explain:rule.explain(ctx)}
+  return{rule,format,ex,opts,explain:rule.explain(ctx),idea}
 }
 //GEN-END
 
@@ -21,7 +22,7 @@ function buildQuestion(rule,format){
 const KEY='nvr-progress-v1',MKEY='nvr-meta-v1',ROUND=10,DAILY=10,PER_STICKER=20;
 let prog={};try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){prog={}}
 let meta={};try{meta=JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){meta={}}
-meta.stars=meta.stars||0;meta.best=meta.best||0;meta.days=meta.days||{};meta.name=meta.name||'';
+meta.stars=meta.stars||0;meta.rec=meta.rec||{};REC=meta.rec;meta.best=meta.best||0;meta.days=meta.days||{};meta.name=meta.name||'';
 const saveProg=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog));localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}};
 const stat=id=>prog[id]||(prog[id]={a:0,c:0});
 const latestWeek=Math.max.apply(null,RULES.map(r=>r.week));
@@ -36,7 +37,7 @@ const stickersEarned=()=>Math.min(STICKERS.length,Math.floor(meta.stars/PER_STIC
 let cur=null,done=false,last=null,sess={n:0,c:0,streak:0},round={i:0,res:[],stars:0,miss:{},sticker:false},retry=[];
 function inPool(r){const sel=$('pick').value;return sel==='all'||sel===r.id||(sel==='shapes'&&!r.verbal)||(sel==='words'&&r.verbal)}
 function chooseRule(){
-  for(let k=0;k<retry.length;k++){if(retry[k].due<=sess.n){const r=RULES.filter(x=>x.id===retry[k].id)[0];retry.splice(k,1);if(r&&inPool(r))return{r,again:true}}}
+  for(let k=0;k<retry.length;k++){if(retry[k].due<=sess.n){const it=retry[k],r=RULES.filter(x=>x.id===it.id)[0];retry.splice(k,1);if(r&&inPool(r))return{r,again:it}}}
   const sel=$('pick').value;
   const one=RULES.filter(r=>r.id===sel)[0];if(one)return{r:one};
   let pool=RULES.filter(inPool);
@@ -47,6 +48,7 @@ function chooseRule(){
   return{r:pool[pool.length-1]};
 }
 const chooseFormat=r=>r.verbal?'verbal':r.analogy?'analogy':(chance(.7)?r.formats[0]:pick(r.formats));
+const vKey=v=>v.stem?v.stem:JSON.stringify([v.parts[0],v.parts[2]].concat(v.parts[1].slice().sort(),v.parts[3].slice().sort()));
 function levelFor(r){const v=$('lvl').value;if(v!=='auto')return +v;return stat(r.id).lv||1}
 function adjustLevel(r,ok){if($('lvl').value!=='auto')return;const s=stat(r.id);s.lv=s.lv||1;
   if(ok){s.run=(s.run||0)+1;if(s.run>=3&&s.lv<3){s.lv++;s.run=0}}else{s.run=0;if(s.lv>1)s.lv--}}
@@ -74,7 +76,7 @@ function header(){
   $('dots').innerHTML=d;$('rn').textContent=round.i<ROUND?`Puzzle ${round.i+1} of ${ROUND}`:'Round finished!';
 }
 function render(again){
-  const q=cur,tagAgain=again?`<div class="again">↻ Another go at this type</div>`:'';
+  const q=cur,tagAgain=again?`<div class="again">↻ Same idea as one you missed a moment ago</div>`:'';
   if(q.format==='verbal'){
     const v=q.v;let body;
     if(v.mode==='input')body=`<div class="vq">${v.stem}<div><input id="ans" class="ans" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="${v.maxlength}" ${v.inputmode==='numeric'?'inputmode="numeric" pattern="[0-9]*"':''} aria-label="Your answer"><button class="btn" id="chk" type="button">Check</button></div></div>`;
@@ -94,8 +96,10 @@ function render(again){
 function next(){
   if(round.i>=ROUND){summary();return}
   const c=chooseRule(),r=c.r;last=r.id;
-  if(r.verbal){const lv=levelFor(r);cur={rule:r,format:'verbal',lv,v:r.make(lv)}}
-  else cur=buildQuestion(r,chooseFormat(r));
+  const ag=c.again;
+  if(r.verbal){const lv=ag?Math.min(ag.lv,levelFor(r)+1):levelFor(r);let v=r.make(lv,ag&&ag.idea);for(let t=0;ag&&t<20&&vKey(v)===ag.key;t++)v=r.make(lv,ag.idea);cur={rule:r,format:'verbal',lv,v,idea:v.idea}}
+  else{let f=chooseFormat(r);if(ag&&r.formats&&r.formats.length>1)for(let t=0;t<6&&f===ag.format;t++)f=pick(r.formats);
+    cur=buildQuestion(r,f,ag&&ag.idea)}
   done=false;render(c.again);header();
   try{window.scrollTo(0,0)}catch(e){}
   const a=$('ans');if(a)try{a.focus()}catch(e){}
@@ -103,7 +107,7 @@ function next(){
 function score(ok){
   const s=stat(cur.rule.id);s.a++;if(ok)s.c++;s.h=((s.h||'')+(ok?'1':'0')).slice(-10);
   if(cur.rule.verbal)adjustLevel(cur.rule,ok);
-  sess.n++;if(ok){sess.c++;sess.streak++}else{sess.streak=0;round.miss[cur.rule.id]=1;if(!retry.some(x=>x.id===cur.rule.id))retry.push({id:cur.rule.id,due:sess.n+3})}
+  sess.n++;if(ok){sess.c++;sess.streak++}else{sess.streak=0;round.miss[cur.rule.id]=1;if(!retry.some(x=>x.id===cur.rule.id))retry.push({id:cur.rule.id,due:sess.n+3,idea:cur.idea,lv:cur.lv,format:cur.format,key:cur.v?vKey(cur.v):''})}
   const before=stickersEarned();let gain=0,bonus=false;
   if(ok){gain=1;if(sess.streak%5===0){gain+=2;bonus=true}}
   meta.stars+=gain;round.stars+=gain;if(sess.streak>meta.best)meta.best=sess.streak;
@@ -119,7 +123,7 @@ function feedback(ok,head,body,sc){
   if(sc.gain)extra+=`<div class="gain pop">+${sc.gain} ★${sc.bonus?` · ${sess.streak} in a row bonus!`:''}</div>`;
   if(sc.newSticker)extra+=`<div class="gain pop">New sticker: ${STICKERS[stickersEarned()-1]}!</div>`;
   if(sc.goal)extra+=`<div class="gain pop">Daily goal done! 🔥</div>`;
-  if(!ok)extra+=`<p class="soft">This is exactly the kind we're practising. One like it will come back soon for another go.</p>`;
+  if(!ok)extra+=`<p class="soft">This is exactly the kind we're practising. A new one using the same idea will come back in a few puzzles.</p>`;
   const last=round.i>=ROUND;
   $('fb').innerHTML=`<div class="fb ${ok?'good':'poor'}"><h2>${head}</h2>${extra}${body}<span class="tag">${cur.rule.title}</span>${lvTag}<br>
     <button class="btn" id="nx" type="button">${last?'See my round ★':'Next puzzle'}</button></div>`;

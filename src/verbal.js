@@ -5,13 +5,18 @@
    BANK (letter bridges and compound words) is built offline by make_word_banks.py
    and checked against a dictionary so that only one answer works. */
 const LEVEL_NAME={1:'easier',2:'medium',3:'harder'};
+/* Recently seen bank items per rule (app.js points REC at saved progress), so the same item isn't drawn again soon */
+let REC={};
+function fresh(id,pool,key){const rec=REC[id]||(REC[id]=[]);let p=pool.filter(q=>rec.indexOf(key(q))<0);
+  if(!p.length){const by=k=>rec.indexOf(key(k));p=pool.slice().sort((a,b)=>by(a)-by(b)).slice(0,Math.max(1,Math.ceil(pool.length/4)))}
+  const q=pick(p);rec.push(key(q));if(rec.length>Math.min(40,Math.floor(pool.length*.6)))rec.shift();return q}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 /* --- Letter that ends one word and starts the next --- */
 RULES.push({id:'letter-bridge',week:2,from:'Missing letter (Q3–5)',title:'One letter ends one word and starts the next',verbal:true,
- make(lv){
-  const pool=BANK.LB.filter(q=>q[5]===lv),q=pick(pool.length?pool:BANK.LB),[s1,t1,s2,t2,L]=q;
-  return{mode:'input',inputmode:'text',maxlength:1,
+ make(lv,force){
+  const pool=BANK.LB.filter(q=>q[5]===lv),q=fresh('letter-bridge',pool.length?pool:BANK.LB,q=>q.slice(0,4).join()),[s1,t1,s2,t2,L]=q;
+  return{idea:{},mode:'input',inputmode:'text',maxlength:1,
     prompt:'Find the letter that will finish the first word and start the second word of each pair. The same letter must work for both pairs.',
     stem:`<span class="w">${s1} ( ? ) ${t1}</span><span class="w">${s2} ( ? ) ${t2}</span>`,
     answer:L,
@@ -22,12 +27,13 @@ RULES.push({id:'letter-bridge',week:2,from:'Missing letter (Q3–5)',title:'One 
 /* --- Number sequences (focus: two sequences taking turns) --- */
 function seqStep(kind,v,i){return kind[0]==='+'?v+kind[1]:kind[0]==='-'?v-kind[1]:kind[0]==='x'?v*kind[1]:kind[0]==='g'?v+kind[1]+i*kind[2]:v}
 const stepTxt=k=>k[0]==='+'?`add ${k[1]}`:k[0]==='-'?`take away ${k[1]}`:k[0]==='x'?`multiply by ${k[1]}`:k[0]==='c'?'stays the same':`add ${k[1]}, then ${k[1]+k[2]}, then ${k[1]+2*k[2]}…`;
-function interleaved(lv){
-  for(;;){
+function interleaved(lv,pat){
+  for(let tries=0;;tries++){
     const kinds=lv===1?pick([[['+',ri(1,5)],['+',ri(2,6)]],[['+',ri(2,5)],['c']],[['+',ri(2,6)],['-',ri(1,3)]]])
       :lv===2?shuffle([['+',ri(2,7)],pick([['-',ri(1,4)],['x',2],['+',ri(8,12)],['c']])])
       :shuffle([pick([['x',2],['x',3],['g',1,1]]),pick([['-',ri(2,6)],['+',ri(3,9)],['g',2,2],['x',2]])]);
     if(kinds[0][0]==='x'&&kinds[1][0]==='x')continue;
+    const sig=kinds.map(k=>k[0]).sort().join('');if(pat&&pat.sig!==sig&&tries<400)continue;
     const st=[ri(1,lv===3?6:12),ri(1,lv===3?20:15)];
     kinds.forEach((k,j)=>{if(k[0]==='-')st[j]+=ri(20,35);if(k[0]==='c')st[j]=ri(10,50)});
     const n=ri(6,8),terms=[],sub=[[st[0]],[st[1]]];
@@ -36,40 +42,41 @@ function interleaved(lv){
     if(terms.some(t=>t<0||t>400)||new Set(terms).size<4)continue;
     // From medium up, sometimes the gap is in the middle rather than at the end
     const simple=kinds.every(k=>k[0]!=='g');
-    let gap=lv>=2&&simple&&chance(.35)?ri(3,n-1):n;
+    let gap=pat&&pat.mid!=null?(pat.mid&&simple?ri(3,n-1):n):lv>=2&&simple&&chance(.35)?ri(3,n-1):n;
     if(gap<n&&Math.floor((n-gap%2)/2)+1<4)gap=n; // keep three known terms in the gap's own sequence
+    if(pat&&pat.mid&&gap===n&&simple&&tries<400)continue;
     const ans=terms[gap];
     const show=terms.slice(0,gap===n?n:n+1).map((t,i)=>i===gap?'( ? )':t);
     if(gap===n)show.push('( ? )');
     const odd=terms.filter((_,i)=>i%2===0&&i!==gap&&i<=n),even=terms.filter((_,i)=>i%2===1&&i!==gap&&i<=n),inFirst=gap%2===0;
     const known=terms.filter((_,i)=>i!==gap&&(gap!==n||i<n));
-    return{shown:show,ans,known,mid:gap!==n,solution:`Two sequences take turns. 1st, 3rd, 5th… terms: ${odd.join(', ')} (${stepTxt(kinds[0])}). 2nd, 4th, 6th… terms: ${even.join(', ')} (${stepTxt(kinds[1])}). The missing number belongs to the ${inFirst?'first':'second'} sequence, so it is <b>${ans}</b>.`}
+    return{idea:{kind:'int',sig,mid:gap!==n},shown:show,ans,known,mid:gap!==n,solution:`Two sequences take turns. 1st, 3rd, 5th… terms: ${odd.join(', ')} (${stepTxt(kinds[0])}). 2nd, 4th, 6th… terms: ${even.join(', ')} (${stepTxt(kinds[1])}). The missing number belongs to the ${inFirst?'first':'second'} sequence, so it is <b>${ans}</b>.`}
   }
 }
-function otherSeq(lv){
-  for(;;){const r=otherSeq1(lv);if(r.shown.every(v=>typeof v!=='number'||v>=0)&&r.ans>=0)return r}
+function otherSeq(lv,t){
+  for(;;){const r=otherSeq1(lv,t);if(r.shown.every(v=>typeof v!=='number'||v>=0)&&r.ans>=0)return r}
 }
-function otherSeq1(lv){
-  const t=pick(lv===1?['alt','grow','plain','double']:lv===2?['alt','grow','square','tri','halve','altop']:['fib','mulinc','grow2','square','altop','cube']);
+function otherSeq1(lv,force){
+  const t=force||pick(lv===1?['alt','grow','plain','double']:lv===2?['alt','grow','square','tri','halve','altop']:['fib','mulinc','grow2','square','altop','cube']);
   let s=[],sol='';
   if(t==='plain'){const d=ri(3,9),a=ri(1,20),down=chance(.4);s=Array.apply(null,Array(6)).map((_,i)=>down?a+60-d*i:a+d*i);sol=`${down?'Take away':'Add'} ${d} each time.`}
   if(t==='alt'){const a=ri(3,9),b=ri(1,a-1),x=ri(10,30);s=[x];for(let i=1;i<7;i++)s.push(s[i-1]+(i%2?-a:b));sol=`The steps take turns: take away ${a}, then add ${b}.`;if(chance(.5)){s=[x];for(let i=1;i<7;i++)s.push(s[i-1]+(i%2?a:-b));sol=`The steps take turns: add ${a}, then take away ${b}.`}}
   if(t==='grow'){const a=ri(1,10),d=pick([1,2]),down=chance(.35);s=[down?a+60:a];for(let i=1;i<6;i++)s.push(s[i-1]+(down?-1:1)*d*i);sol=`The gaps ${down?'shrink the number by':'grow'}: ${[1,2,3,4,5].map(i=>d*i).join(', ')}… so next ${down?'take away':'add'} ${d*6}.`}
   if(t==='grow2'){const a=ri(1,5);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]+i*i);sol='The gaps are square numbers: 1, 4, 9, 16, 25… so next add 36.'}
-  if(t==='square'){const off=pick([0,1,-1,2]);s=[1,2,3,4,5,6,7].map(n=>n*n+off);sol=`These are the square numbers${off?` ${off>0?'plus':'minus'} ${Math.abs(off)}`:''}: 1×1, 2×2, 3×3…`}
-  if(t==='tri'){s=[1,3,6,10,15,21,28];sol='The gaps grow by one each time: +2, +3, +4, +5, +6… (triangle numbers).'}
+  if(t==='square'){const off=pick([0,1,-1,2,3]),st=ri(1,3);s=[0,1,2,3,4,5,6].map(n=>(n+st)*(n+st)+off);sol=`These are the square numbers${off?` ${off>0?'plus':'minus'} ${Math.abs(off)}`:''}: ${st}×${st}, ${st+1}×${st+1}, ${st+2}×${st+2}…`}
+  if(t==='tri'){const st=ri(0,3),off=pick([0,0,1,2,5]),T=[1,3,6,10,15,21,28,36,45,55].map(v=>v+off);s=T.slice(st,st+7);sol=`The gaps grow by one each time: +${st+2}, +${st+3}, +${st+4}… (triangle numbers${off?` plus ${off}`:''}).`}
   if(t==='fib'){const a=ri(1,6),b=ri(2,10);s=[a,b];for(let i=2;i<7;i++)s.push(s[i-1]+s[i-2]);sol='Each number is the two before it added together.'}
   if(t==='mulinc'){const a=ri(1,4);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]*i);sol='Multiply by 1, then 2, then 3, then 4… each time.'}
   if(t==='double'){const a=ri(1,5);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]*2);sol='Double the number each time.'}
-  if(t==='halve'){const m=pick([3,5,7,1]);s=[m*64];for(let i=1;i<6;i++)s.push(s[i-1]/2);sol='Halve the number each time.'}
+  if(t==='halve'){const m=pick([1,3,5,7,9,11,13]);s=[m*pick([32,64])];for(let i=1;i<6;i++)s.push(s[i-1]/2);sol='Halve the number each time.'}
   if(t==='altop'){const a=ri(1,4),m=pick([2,3]),d=ri(1,5);s=[a];for(let i=1;i<7;i++)s.push(i%2?s[i-1]*m:s[i-1]+d);sol=`The steps take turns: multiply by ${m}, then add ${d}.`;if(s[6]>500){s=[a];for(let i=1;i<6;i++)s.push(i%2?s[i-1]*2:s[i-1]+d);sol=`The steps take turns: multiply by 2, then add ${d}.`}}
-  if(t==='cube'){s=[1,8,27,64,125,216];sol='These are the cube numbers: 1×1×1, 2×2×2, 3×3×3…'}
-  const ans=s[s.length-1];return{shown:s.slice(0,-1).concat(['( ? )']),ans,solution:sol+` The answer is <b>${ans}</b>.`}
+  if(t==='cube'){const st=ri(1,2),off=pick([0,0,1,-1,2]);s=[1,2,3,4,5,6,7].slice(st-1,st+5).map(n=>n*n*n+off);sol=`These are the cube numbers${off?` ${off>0?'plus':'minus'} ${Math.abs(off)}`:''}: 1×1×1, 2×2×2, 3×3×3…`}
+  const ans=s[s.length-1];return{idea:{kind:'other',t},shown:s.slice(0,-1).concat(['( ? )']),ans,solution:sol+` The answer is <b>${ans}</b>.`}
 }
 RULES.push({id:'number-sequence',week:2,from:'Number sequences (Q19–24)',title:'Number sequences, especially two taking turns',verbal:true,
- make(lv){
-  const q=chance(.55)?interleaved(lv):otherSeq(lv);
-  return{mode:'input',inputmode:'numeric',maxlength:5,
+ make(lv,force){
+  const q=force?(force.kind==='int'?interleaved(lv,force):otherSeq(lv,force.t)):chance(.55)?interleaved(lv):otherSeq(lv);
+  return{idea:q.idea,mode:'input',inputmode:'numeric',maxlength:5,
     prompt:q.mid?'Find the missing number in the sequence.':'Find the number that continues the sequence in the best way.',
     stem:`<span class="w seq">${q.shown.join(', ')}</span>`,answer:String(q.ans),solution:q.solution,
     explain:'Write the gaps between the numbers underneath. If the gaps make no pattern, look at every OTHER number: often there are two separate sequences taking turns (1st, 3rd, 5th… and 2nd, 4th, 6th…). Then work out which of the two the next number belongs to.'}
@@ -159,11 +166,14 @@ const WA=[
  ['early',['late','alarm','bird'],'full',['empty','plate','moon'],1,'Late is the opposite of early; empty is the opposite of full.'],
  ['finger',['hand','glove','point'],'petal',['flower','pink','scent'],1,'A finger is part of a hand; a petal is part of a flower.'],
  ['page',['book','read','number'],'brick',['wall','red','heavy'],2,'A page is part of a book; a brick is part of a wall.']];
+function waKind(q){const e=q[5];if(!e)return'synonyms of opposites';
+  return /young/.test(e)?'young animals':/lives in/.test(e)?'animal homes':/group of/.test(e)?'groups':/male|girl/.test(e)?'male and female':/works in/.test(e)?'workplaces':/works with|makes/.test(e)?'what people use or make':/opposite/.test(e)?'opposites':/part of/.test(e)?'part of a whole':/stronger/.test(e)?'stronger words':'animal sounds'}
 RULES.push({id:'word-analogy',week:2,from:'Word analogies (Q45–49)',title:'Word is to word, as word is to word',verbal:true,
- make(lv){
-  const pool=WA.filter(q=>q[4]===lv),q=pick(pool.length?pool:WA),[A,o1,B,o2,,ex]=q;
+ make(lv,force){
+  let pool=force?WA.filter(q=>waKind(q)===force.cat&&q[4]<=Math.max(lv,2)):WA.filter(q=>q[4]===lv);if(force&&pool.length<2)pool=WA.filter(q=>waKind(q)===force.cat);
+  const q=fresh('word-analogy',pool.length?pool:WA,q=>q[0]+q[2]),[A,o1,B,o2,,ex]=q;
   const s1=shuffle([0,1,2]),s2=shuffle([0,1,2]);
-  return{mode:'pick',prompt:'Choose one word from each set of brackets to complete the sentence in the most sensible way.',
+  return{idea:{cat:waKind(q)},ideaName:waKind(q),mode:'pick',prompt:'Choose one word from each set of brackets to complete the sentence in the most sensible way.',
     parts:[`<b>${A[0].toUpperCase()+A.slice(1)}</b> is to`,s1.map(i=>o1[i]),`as <b>${B}</b> is to`,s2.map(i=>o2[i]),''],
     ans:[s1.indexOf(0),s2.indexOf(0)],
     solution:ex?`<b>${o1[0]}</b> and <b>${o2[0]}</b>. ${ex}`:`<b>${o1[0]}</b> and <b>${o2[0]}</b>. ${o1[0][0].toUpperCase()+o1[0].slice(1)} means the same as ${A}, and ${o2[0]} means the same as ${B}. (${A[0].toUpperCase()+A.slice(1)} and ${B} are opposites.)`,
@@ -172,10 +182,10 @@ RULES.push({id:'word-analogy',week:2,from:'Word analogies (Q45–49)',title:'Wor
 
 /* --- Compound words (watch for joins where the sound changes) --- */
 RULES.push({id:'compound-word',week:2,from:'Make a new word (Q55–59)',title:'Join two words to make a new word',verbal:true,
- make(lv){
-  const pool=BANK.C.filter(c=>c[6]===lv),q=pick(pool.length?pool:BANK.C),[a,b,x1,x2,y1,y2,,snd]=q;
+ make(lv,force){
+  const pool=force?BANK.C.filter(c=>!!c[7]===force.snd&&(force.snd||c[6]===lv)):BANK.C.filter(c=>c[6]===lv),q=fresh('compound-word',pool.length?pool:BANK.C,c=>c[0]+c[1]),[a,b,x1,x2,y1,y2,,snd]=q;
   const l1=shuffle([a,x1,x2]),l2=shuffle([b,y1,y2]);
-  return{mode:'pick',prompt:'Choose a word from the first set, followed by a word from the second set, that join together to make a new word.',
+  return{idea:{snd:!!snd},mode:'pick',prompt:'Choose a word from the first set, followed by a word from the second set, that join together to make a new word.',
     parts:['',l1,'',l2,''],ans:[l1.indexOf(a),l2.indexOf(b)],
     solution:`${a} + ${b} = <b>${a+b}</b>.`+(snd?` Notice that "${a+b}" doesn't SOUND like "${a}" and "${b}" said one after the other, which is why it is easy to miss.`:''),
     explain:'Try joining each word in the first set to each word in the second set, and look at the SPELLING of the new word, not just the sound. Many answers sound different once joined (now + here = nowhere, car + pet = carpet, is + land = island).'}
