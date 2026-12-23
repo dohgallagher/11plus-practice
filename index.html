@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11+ puzzle practice</title>
+<meta name="claude:search" content="An interactive 11+ practice page with fresh puzzles every time: shape puzzles (most like the examples, odd one out, shape analogies) and word and number puzzles (missing letters, number sequences, word analogies, compound words). Tap or type an answer and get instant feedback explaining the rule, with difficulty that adjusts and a progress tracker for each question type.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="11+ practice">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffd23f">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#141414;--soft:#f3f3f1;--line:#d9d9d4;--sun:#ffd23f;--acc:#1f4fe0;--ok:#138a3e;--bad:#d42a1e}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--ink:#f2f2f2;--soft:#222;--line:#3a3a3a}}
+:root[data-theme=light]{--bg:#fff;--ink:#141414;--soft:#f3f3f1;--line:#d9d9d4}
+:root[data-theme=dark]{--bg:#141414;--ink:#f2f2f2;--soft:#222;--line:#3a3a3a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;background:var(--bg);color:#141414;color:var(--ink);font:16px/1.5 Lexend,"Trebuchet MS",Arial,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+header{background:#ffd23f;color:#141414;padding:16px 16px 14px}
+.top{max-width:980px;margin:0 auto;overflow:hidden}
+.ttl{float:left;margin-right:20px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:700}
+header p{margin:4px 0 0;font-size:15px}
+.score{float:right;margin-top:10px}
+.chip{display:inline-block;background:#141414;color:#fff;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:500;margin:0 0 4px 6px}
+main{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+.bar{margin-bottom:12px}
+.bar label{font-size:15px;margin-right:6px}
+.bar span{display:inline-block;margin:0 14px 8px 0}
+select,button,input{font-family:inherit;font-size:16px;color:inherit}
+select{min-height:44px;border:2px solid #d9d9d4;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink);max-width:100%}
+.prompt{font-size:20px;font-weight:500;margin:6px 0 14px;line-height:1.3}
+.stage{background:#f3f3f1;background:var(--soft);border-radius:16px;padding:12px 8px;margin-bottom:14px;text-align:center}
+.stage .fig,.stage .sym{display:inline-block;vertical-align:middle;margin:4px}
+.fig{position:relative;background:#fff;border:2px solid #141414;border-radius:12px;width:110px;overflow:hidden}
+.fig:before{content:"";display:block;padding-top:100%}
+.fig svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.sym{font-size:26px;font-weight:700}
+.qm{position:absolute;left:0;top:50%;width:100%;margin-top:-26px;text-align:center;font-size:40px;font-weight:700;color:#141414}
+.opts{margin:0 -5px;overflow:hidden}
+.opt{float:left;width:20%;padding:0 5px 10px;background:none;border:0;cursor:pointer;text-align:center}
+.opt .fig{width:100%;border-width:3px}
+.opt b{display:block;font-size:20px;margin-top:4px}
+.opt.right .fig{border-color:#138a3e;box-shadow:0 0 0 4px #138a3e}
+.opt.wrong .fig{border-color:#d42a1e;box-shadow:0 0 0 4px #d42a1e}
+.opt.right b{color:#138a3e}.opt.wrong b{color:#d42a1e}
+.vq{background:#f3f3f1;background:var(--soft);border-radius:16px;padding:18px 16px;margin-bottom:14px;font-size:22px;line-height:1.9}
+.w{display:inline-block;margin:0 28px 6px 0;white-space:nowrap}
+.seq{letter-spacing:.02em}
+.grp{display:inline-block;white-space:nowrap;margin:0 4px}
+.wb{min-height:44px;border:2px solid #9a9a95;border-radius:10px;background:#fff;color:#141414;padding:4px 12px;margin:3px 2px;font-size:19px;cursor:pointer}
+.wb.on{background:#1f4fe0;border-color:#1f4fe0;color:#fff}
+.wb.right{background:#138a3e;border-color:#138a3e;color:#fff}
+.wb.wrong{background:#d42a1e;border-color:#d42a1e;color:#fff}
+.ans{font-size:22px;width:120px;min-height:48px;border:2px solid #9a9a95;border-radius:10px;padding:6px 10px;margin-right:8px;text-align:center;background:#fff;color:#141414}
+.ans.right{border-color:#138a3e}.ans.wrong{border-color:#d42a1e}
+.fb{margin-top:18px;border-radius:16px;padding:14px 16px;border:3px solid #d9d9d4}
+.fb.good{border-color:#138a3e}.fb.poor{border-color:#d42a1e}
+.fb h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+.fb.good h2{color:#138a3e}.fb.poor h2{color:#d42a1e}
+.fb p{margin:6px 0;max-width:42em}
+.tag{display:inline-block;background:#f3f3f1;background:var(--soft);border-radius:8px;padding:2px 10px;font-size:14px;margin:4px 6px 0 0}
+.btn{min-height:48px;border:0;border-radius:12px;padding:10px 22px;background:#1f4fe0;color:#fff;font-weight:700;cursor:pointer;margin-top:10px}
+.btn[disabled]{opacity:.45}
+.ghost{background:none;color:var(--ink);border:2px solid var(--line);font-weight:500}
+section.prog{margin-top:34px;border-top:2px solid #d9d9d4;border-top:2px solid var(--line);padding-top:16px}
+section.prog h2{font-size:22px;margin:0 0 4px}
+.wk{font-size:15px;margin:14px 0 6px;font-weight:500}
+.pr{padding:6px 0;border-bottom:1px solid #d9d9d4;border-bottom:1px solid var(--line);font-size:15px;overflow:hidden}
+.pr .nm{float:left;width:58%}
+.pr .ct{float:right;width:5.5em;text-align:right}
+.track{display:block;float:right;width:30%;height:12px;margin-top:6px;background:#e8e8e4;border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:#1f4fe0}
+.hint{font-size:14px;opacity:.8}
+@media(max-width:620px){h1{font-size:28px}.ttl,.score{float:none}.score{margin-top:8px}.chip{margin:0 6px 4px 0}.opt{width:33.333%}.fig{width:86px}.pr .nm{width:75%}.track{clear:both;float:none;width:100%}.vq{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="ttl"><h1>11+ puzzle practice</h1><p>Shape, word and number puzzles · a fresh one every time</p></div>
+  <div class="score"><span class="chip" id="sc">Score 0 / 0</span><span class="chip" id="st">Streak 0</span></div>
+</div></header>
+<main>
+  <div class="bar">
+    <span><label for="pick">Practise</label><select id="pick"></select></span>
+    <span><label for="lvl">Word and number difficulty</label><select id="lvl"><option value="auto">Automatic</option><option value="1">Easier</option><option value="2">Medium</option><option value="3">Harder</option></select></span>
+  </div>
+  <div id="qa"></div>
+  <section class="prog">
+    <h2>How each type is going</h2>
+    <p class="hint">Types you get wrong more often come up more often. On automatic, word and number puzzles get harder after three right in a row and easier after a mistake. Progress is saved on this device only.</p>
+    <div id="pg"></div>
+    <button class="btn ghost" id="reset" type="button">Reset progress</button>
+  </section>
+</main>
+<script>
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == typeof i ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != typeof (o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n2 = 0, F = function F() {}; return { s: F, n: function n() { return _n2 >= r.length ? { done: !0 } : { done: !1, value: r[_n2++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e.return; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
+function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+{
+  var ngon = function ngon(n, cx, cy, r) {
+    var rot = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : 0;
+    var P = [];
+    for (var i = 0; i < n; i++) {
+      var t = rot - Math.PI / 2 + i * TAU / n;
+      P.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+    }
+    return P;
+  };
+  var starP = function starP(n, cx, cy, ro, rin) {
+    var rot = arguments.length > 5 && arguments[5] !== undefined ? arguments[5] : 0;
+    var P = [];
+    for (var i = 0; i < 2 * n; i++) {
+      var r = i % 2 ? rin : ro,
+        t = rot - Math.PI / 2 + i * Math.PI / n;
+      P.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+    }
+    return P;
+  };
+  var inPoly = function inPoly(x, y, P) {
+    var c = false;
+    for (var i = 0, j = P.length - 1; i < P.length; j = i++) {
+      var _P$i = _slicedToArray(P[i], 2),
+        xi = _P$i[0],
+        yi = _P$i[1],
+        _P$j = _slicedToArray(P[j], 2),
+        xj = _P$j[0],
+        yj = _P$j[1];
+      if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  var arrow = function arrow(p, q) {
+    var a = Math.atan2(q[1] - p[1], q[0] - p[0]),
+      h = 7,
+      w = 0.45;
+    var b = [q[0] - h * Math.cos(a), q[1] - h * Math.sin(a)];
+    return seg(p, b, S(2)) + poly([q, [q[0] - h * Math.cos(a - w), q[1] - h * Math.sin(a - w)], [q[0] - h * Math.cos(a + w), q[1] - h * Math.sin(a + w)]], "fill=\"".concat(INK, "\""));
+  };
+  var hatchDef = function hatchDef(id, ang) {
+    var gap = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 5.5;
+    return "<pattern id=\"".concat(id, "\" patternUnits=\"userSpaceOnUse\" width=\"").concat(gap, "\" height=\"").concat(gap, "\" patternTransform=\"rotate(").concat(ang, ")\"><rect width=\"").concat(gap, "\" height=\"").concat(gap, "\" fill=\"#fff\"/><line x1=\"").concat(gap / 2, "\" y1=\"-1\" x2=\"").concat(gap / 2, "\" y2=\"").concat(gap + 1, "\" stroke=\"").concat(INK, "\" stroke-width=\"1.3\"/></pattern>");
+  };
+  var offsetPoly = function offsetPoly(P, d) {
+    // outward offset of a simple polygon
+    var A = 0;
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i],
+        q = P[(i + 1) % P.length];
+      A += p[0] * q[1] - q[0] * p[1];
+    }
+    var s = A > 0 ? 1 : -1;
+    return P.map(function (p, i) {
+      var a = P[(i - 1 + P.length) % P.length],
+        b = P[(i + 1) % P.length];
+      var nrm = function nrm(u, v) {
+        var dx = v[0] - u[0],
+          dy = v[1] - u[1],
+          L = Math.hypot(dx, dy);
+        return [s * dy / L, -s * dx / L];
+      };
+      var n1 = nrm(a, p),
+        n2 = nrm(p, b),
+        k = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+      return [p[0] + d * (n1[0] + n2[0]) / k, p[1] + d * (n1[1] + n2[1]) / k];
+    });
+  };
+  var smallItem = function smallItem(type, x, y, r, fill) {
+    var rot = arguments.length > 5 && arguments[5] !== undefined ? arguments[5] : 0;
+    var a = "fill=\"".concat(fill, "\" ").concat(S(1.6));
+    if (type === 'circle') return "<circle cx=\"".concat(f1(x), "\" cy=\"").concat(f1(y), "\" r=\"").concat(f1(r * .85), "\" ").concat(a, "/>");
+    if (type === 'tri') return poly(ngon(3, x, y, r, rot), a);
+    if (type === 'sq') return poly(ngon(4, x, y, r, rot + Math.PI / 4), a);
+    return poly(starP(5, x, y, r * 1.1, r * .5, rot), a);
+  };
+  var scatter = function scatter(n, minD, avoid) {
+    var P = [];
+    var _loop = function _loop() {
+      var p = [rnd(12, 108), rnd(12, 108)];
+      if (P.every(function (q) {
+        return Math.hypot(p[0] - q[0], p[1] - q[1]) > minD;
+      }) && (!avoid || avoid(p))) P.push(p);
+    };
+    for (var t = 0; t < 4000 && P.length < n; t++) {
+      _loop();
+    }
+    return P.length === n ? P : null;
+  };
+  var A1 = function A1(v, ok) {
+    if (v === 'lines-points') {
+      var _loop2 = function _loop2() {
+          var k = ri(2, 3),
+            p = ri(3, 6);
+          if (p > k + 3) return 0; // continue
+          var L = ok ? p : offBy(p, 1, k + 3);
+          var s = k === 3 ? 32 : 40,
+            hor = chance(.5),
+            len = k * s,
+            st = 60 - len / 2,
+            half = s * 0.42,
+            side = s * 0.56;
+          var slots = [];
+          for (var i = 0; i <= k; i++) slots.push(['bar', st + i * s]);
+          slots.push(['long', -side], ['long', side]);
+          var chosen = shuffle(slots).slice(0, L),
+            alt = chance(.6),
+            startG = chance(.5),
+            flip = chance(.5) ? 0 : Math.PI / p;
+          var ratio = {
+              3: .3,
+              4: .36,
+              5: .44,
+              6: .5
+            }[p],
+            at = function at(a, b) {
+              return hor ? [a, 60 + b] : [60 + b, a];
+            };
+          var out = '';
+          for (var _i = 0; _i < k; _i++) {
+            var c = at(st + s / 2 + _i * s, 0),
+              fill = alt ? _i % 2 === 0 === startG ? G : W : pick([W, G]);
+            out += poly(starP(p, c[0], c[1], s * 0.42, s * 0.42 * ratio, flip), "fill=\"".concat(fill, "\" ").concat(S(1.8)));
+          }
+          var _iterator = _createForOfIteratorHelper(chosen),
+            _step;
+          try {
+            for (_iterator.s(); !(_step = _iterator.n()).done;) {
+              var _step$value = _slicedToArray(_step.value, 2),
+                t = _step$value[0],
+                _v = _step$value[1];
+              out += t === 'bar' ? seg(at(_v, -half), at(_v, half), S(2)) : seg(at(st - 2, _v), at(st + len + 2, _v), S(2));
+            }
+          } catch (err) {
+            _iterator.e(err);
+          } finally {
+            _iterator.f();
+          }
+          return {
+            v: {
+              svg: svg(out),
+              why: ok ? "".concat(L, " lines and ").concat(p, "-pointed stars.") : "This one has ".concat(L, " line").concat(L > 1 ? 's' : '', ", but each star has ").concat(p, " points.")
+            }
+          };
+        },
+        _ret;
+      for (;;) {
+        _ret = _loop2();
+        if (_ret === 0) continue;
+        if (_ret) return _ret.v;
+      }
+    }
+    if (v === 'smalls-sides') {
+      var _loop3 = function _loop3() {
+          var n = ri(3, 7),
+            m = ok ? n : offBy(n, 1, 8),
+            big = ngon(n, 60, 60, ri(26, 36), rnd(0, TAU));
+          var sp = scatter(m, 17);
+          if (!sp) return 0; // continue
+          var ty = pick(['circle', 'tri', 'sq', 'star']);
+          var out = poly(big, "fill=\"#fff\" ".concat(S(2))) + sp.map(function (p) {
+            return smallItem(chance(.6) ? ty : pick(['circle', 'tri', 'sq', 'star']), p[0], p[1], 6.5, pick([W, G, K]), rnd(0, TAU));
+          }).join('');
+          return {
+            v: {
+              svg: svg(out),
+              why: ok ? "".concat(m, " small shapes and a ").concat(n, "-sided shape.") : "There are ".concat(m, " small shapes, but the big shape has ").concat(n, " sides.")
+            }
+          };
+        },
+        _ret2;
+      for (;;) {
+        _ret2 = _loop3();
+        if (_ret2 === 0) continue;
+        if (_ret2) return _ret2.v;
+      }
+    }
+    if (v === 'black-white') {
+      var _loop4 = function _loop4() {
+          var b = ri(1, 4),
+            w = ok ? b : offBy(b, 1, 5),
+            g = ri(0, 2);
+          var sp = scatter(b + w + g, 19);
+          if (!sp) return 0; // continue
+          var fills = shuffle(Array(b).fill(K).concat(Array(w).fill(W), Array(g).fill(G)));
+          var out = sp.map(function (p, i) {
+            return smallItem(pick(['circle', 'tri', 'sq', 'star']), p[0], p[1], 8, fills[i], rnd(0, TAU));
+          }).join('');
+          return {
+            v: {
+              svg: svg(out),
+              why: ok ? "".concat(b, " black and ").concat(w, " white.") : "There are ".concat(b, " black shape").concat(b > 1 ? 's' : '', " but ").concat(w, " white shape").concat(w > 1 ? 's' : '', ".")
+            }
+          };
+        },
+        _ret3;
+      for (;;) {
+        _ret3 = _loop4();
+        if (_ret3 === 0) continue;
+        if (_ret3) return _ret3.v;
+      }
+    }
+    if (v === 'lines-sides') {
+      var _n = ri(3, 6),
+        _L = ok ? _n : offBy(_n, 1, 7),
+        big = ngon(_n, 60, 60, ri(24, 32), rnd(0, TAU));
+      var _out = poly(big, "fill=\"".concat(pick([W, G]), "\" ").concat(S(2)));
+      var angs = shuffle(Array.apply(null, Array(12)).map(function (_, i) {
+        return i * 15 * D;
+      })).slice(0, _L);
+      var _iterator2 = _createForOfIteratorHelper(angs),
+        _step2;
+      try {
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          var a = _step2.value;
+          var c = [60 + rnd(-14, 14), 60 + rnd(-14, 14)],
+            u = [Math.cos(a), Math.sin(a)];
+          var lo = -1e9,
+            hi = 1e9;
+          for (var _i2 = 0, _arr = [0, 1]; _i2 < _arr.length; _i2++) {
+            var k = _arr[_i2];
+            if (Math.abs(u[k]) < 1e-6) continue;
+            var t1 = (8 - c[k]) / u[k],
+              t2 = (112 - c[k]) / u[k];
+            lo = Math.max(lo, Math.min(t1, t2));
+            hi = Math.min(hi, Math.max(t1, t2));
+          }
+          _out += seg([c[0] + u[0] * lo, c[1] + u[1] * lo], [c[0] + u[0] * hi, c[1] + u[1] * hi], S(1.8));
+        }
+      } catch (err) {
+        _iterator2.e(err);
+      } finally {
+        _iterator2.f();
+      }
+      return {
+        svg: svg(_out),
+        why: ok ? "".concat(_L, " lines and a ").concat(_n, "-sided shape.") : "There are ".concat(_L, " lines, but the shape has ").concat(_n, " sides.")
+      };
+    }
+    // points-sides
+    var n = ri(3, 8),
+      p = ok ? n : offBy(n, 3, 9),
+      rot = rnd(0, TAU);
+    var out = poly(ngon(n, 60, 60, ri(42, 48), rot), "fill=\"".concat(pick([W, G]), "\" ").concat(S(2))) + poly(starP(p, 60 + rnd(-5, 5), 60 + rnd(-5, 5), 24, 24 * (p < 5 ? .38 : .5), rnd(0, TAU)), "fill=\"".concat(pick([W, K]), "\" ").concat(S(1.8)));
+    return {
+      svg: svg(out),
+      why: ok ? "A ".concat(p, "-pointed star in a ").concat(n, "-sided shape.") : "The star has ".concat(p, " points, but the shape around it has ").concat(n, " sides.")
+    };
+  };
+  /* --- A2: inside shape's sides compared with outside shape's sides --- */
+  var A2 = function A2(d, ok) {
+    for (;;) {
+      var n = ri(3, 8),
+        e = ok ? d : pick([-d, -d].concat(_toConsumableArray([-2, -1, 0, 1, 2].filter(function (x) {
+          return x !== d;
+        }))).filter(function (x) {
+          return x !== d;
+        })),
+        m = n + e;
+      if (m < 3 || m > 9 || d === 0 && e === 0 && !ok) continue;
+      var O = ngon(n, 60, 62, 40, rnd(0, TAU)),
+        phi = rnd(0, TAU),
+        dd = rnd(6, 13),
+        ic = [60 + dd * Math.cos(phi), 62 + dd * Math.sin(phi)];
+      var I = ngon(m, ic[0], ic[1], 18, rnd(0, TAU)),
+        of = pick([W, G]),
+        inf = pick(of === G ? [W, K] : [W, G, K, K]);
+      var pa = phi + Math.PI + rnd(-.5, .5),
+        p1 = [60 + 52 * Math.cos(pa), 62 + 52 * Math.sin(pa)],
+        p2 = [60 + 22 * Math.cos(pa), 62 + 22 * Math.sin(pa)];
+      var out = poly(O, "fill=\"".concat(of, "\" ").concat(S())) + poly(I, "fill=\"".concat(inf, "\" ").concat(S())) + (chance(.5) ? arrow(p1, p2) : arrow(p2, p1));
+      var why = ok ? "Outside ".concat(n, " sides, inside ").concat(m, " sides: ").concat(relTxt(d), ".") : "Outside ".concat(n, " sides, inside ").concat(m, ": that's ").concat(relTxt(e), ", not ").concat(relTxt(d), ".");
+      return {
+        svg: svg(out),
+        why
+      };
+    }
+  };
+  /* --- B1: which overlap is shaded --- */
+  var _B = function B1(v, ok) {
+    var want = ok ? v : pick(Object.keys(B1V).filter(function (k) {
+      return k !== v;
+    }));
+    for (var tries = 0; tries < 1500; tries++) {
+      var _shuffle$slice = shuffle(Object.keys(B1S)).slice(0, 2),
+        _shuffle$slice2 = _slicedToArray(_shuffle$slice, 2),
+        tp = _shuffle$slice2[0],
+        to = _shuffle$slice2[1];
+      var mk = function mk(t) {
+        return B1S[t](rnd(32, 88), rnd(32, 88), rnd(22, 30), rnd(0, TAU));
+      };
+      var A = mk(tp),
+        B = mk(tp),
+        C = mk(to);
+      if (![A, B, C].every(function (P) {
+        return inBox(P);
+      })) continue;
+      var ab = 0,
+        ac = 0,
+        bc = 0,
+        abc = 0;
+      for (var x = 1; x < 120; x += 2) for (var y = 1; y < 120; y += 2) {
+        var a = inPoly(x, y, A),
+          b = inPoly(x, y, B),
+          c = inPoly(x, y, C);
+        if (a && b && !c) ab++;
+        if (a && c && !b) ac++;
+        if (b && c && !a) bc++;
+        if (a && b && c) abc++;
+      }
+      if (ab < 10 || ac + bc < 10) continue;
+      var id = uid('m'),
+        id2 = uid('c');
+      var body = void 0;
+      if (want === 'pair') {
+        if (ab < 22) continue;
+        body = "<defs><mask id=\"".concat(id, "\"><rect width=\"120\" height=\"120\" fill=\"#000\"/>").concat(poly(B, 'fill="#fff"')).concat(poly(C, 'fill="#000"'), "</mask></defs>") + poly(A, "fill=\"".concat(K, "\" mask=\"url(#").concat(id, ")\""));
+      } else if (want === 'odd') {
+        var _ref6 = ac >= bc ? [A, C, B] : [B, C, A],
+          _ref7 = _slicedToArray(_ref6, 3),
+          X = _ref7[0],
+          Y = _ref7[1],
+          Z = _ref7[2];
+        if (Math.max(ac, bc) < 22) continue;
+        body = "<defs><mask id=\"".concat(id, "\"><rect width=\"120\" height=\"120\" fill=\"#000\"/>").concat(poly(Y, 'fill="#fff"')).concat(poly(Z, 'fill="#000"'), "</mask></defs>") + poly(X, "fill=\"".concat(K, "\" mask=\"url(#").concat(id, ")\""));
+      } else {
+        if (abc < 14) continue;
+        body = "<defs><clipPath id=\"".concat(id, "\">").concat(poly(B), "</clipPath><clipPath id=\"").concat(id2, "\">").concat(poly(C), "</clipPath></defs><g clip-path=\"url(#").concat(id2, ")\">").concat(poly(A, "fill=\"".concat(K, "\" clip-path=\"url(#").concat(id, ")\"")), "</g>");
+      }
+      var out = body + [A, B, C].map(function (P) {
+        return poly(P, "fill=\"none\" ".concat(S(2)));
+      }).join('');
+      var where = {
+        pair: "where the two ".concat(tp, "s overlap"),
+        odd: "where the ".concat(to, " overlaps a ").concat(tp),
+        all: 'where all three shapes overlap'
+      };
+      return {
+        svg: svg(out),
+        why: ok ? "The black part is ".concat(where[v], ".") : "The black part is ".concat(where[want], ", not ").concat(where[v], ".")
+      };
+    }
+    return _B(v, ok);
+  };
+  /* --- B2: thick line and grey shape, curved or straight --- */
+  var B2 = function B2(v, ok) {
+    var _loop5 = function _loop5() {
+        var curvedLine = chance(.5),
+          same = v === 'same' === ok,
+          curvedShape = same ? curvedLine : !curvedLine;
+        var n = ri(4, 6),
+          O = ngon(n, 56, 60, 34, rnd(0, TAU)).map(function (_ref8) {
+            var _ref9 = _slicedToArray(_ref8, 2),
+              x = _ref9[0],
+              y = _ref9[1];
+            return [x + rnd(-5, 5), y + rnd(-5, 5)];
+          });
+        var i = ri(0, n - 1),
+          p = O[i],
+          q = O[(i + 1) % n],
+          M = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+        var t = [q[0] - p[0], q[1] - p[1]];
+        var L = Math.hypot(t[0], t[1]);
+        if (L < 30) return 0; // continue
+        t = [t[0] / L, t[1] / L];
+        var cen = centroid(O);
+        var nv = [t[1], -t[0]];
+        if ((M[0] - cen[0]) * nv[0] + (M[1] - cen[1]) * nv[1] < 0) nv = [-nv[0], -nv[1]];
+        var at = function at(a, b) {
+            return [M[0] + t[0] * a + nv[0] * b, M[1] + t[1] * a + nv[1] * b];
+          },
+          P2 = function P2(v) {
+            return f1(v[0]) + ' ' + f1(v[1]);
+          };
+        var thick, tp;
+        if (curvedLine) {
+          thick = pick([function () {
+            return "M".concat(P2(at(-13, -11)), " Q").concat(P2(at(0, 40)), " ").concat(P2(at(14, -6)));
+          }, function () {
+            return "M".concat(P2(at(-12, -12)), " Q").concat(P2(at(-8, 30)), " ").concat(P2(at(18, 12)));
+          }, function () {
+            return "M".concat(P2(at(-15, -8)), " C").concat(P2(at(-15, 22)), " ").concat(P2(at(15, 22)), " ").concat(P2(at(15, -8)));
+          }])();
+          tp = [at(0, 20), at(-13, -11), at(14, -6)];
+        } else {
+          var pl = pick([[at(-13, -11), at(-13, 12), at(13, 12), at(13, -11)], [at(-15, -9), at(-7, 14), at(12, 14), at(16, 3)], [at(-12, -13), at(-12, 7), at(6, 16), at(16, 6)]]);
+          thick = 'M' + pl.map(P2).join(' L');
+          tp = pl;
+        }
+        if (!inBox(tp, 5) || !inBox(O, 4)) return 0; // continue
+        var gp = [cen[0] - nv[0] * 15 + t[0] * rnd(-6, 6), cen[1] - nv[1] * 15 + t[1] * rnd(-6, 6)];
+        var out = poly(O, "fill=\"#fff\" ".concat(S(2))) + "<g transform=\"translate(".concat(f1(gp[0]), " ").concat(f1(gp[1]), ") rotate(").concat(ri(0, 359), ")\">").concat(pick(curvedShape ? GREY_CURVED : GREY_STRAIGHT)(), "</g>") + "<path d=\"".concat(thick, "\" fill=\"none\" stroke=\"").concat(INK, "\" stroke-width=\"5\" stroke-linejoin=\"miter\"/>");
+        var desc = (curvedLine ? 'The thick line is curved' : 'The thick line is straight') + (curvedShape ? ' and the grey shape has a curved edge' : ' and the grey shape has only straight sides');
+        return {
+          v: {
+            svg: svg(out),
+            why: ok ? desc + '.' : desc + (v === 'same' ? '. They should match.' : '. They should be opposites.')
+          }
+        };
+      },
+      _ret4;
+    for (;;) {
+      _ret4 = _loop5();
+      if (_ret4 === 0) continue;
+      if (_ret4) return _ret4.v;
+    }
+  };
+  /* --- C1: the whole picture turns (45/90/135/180) or is mirrored --- */
+  var c1Fig = function c1Fig(base) {
+    var sh = C1SHAPES[base.shape](),
+      c = Math.cos(base.al),
+      s = Math.sin(base.al),
+      u = [c, s],
+      v = [-s, c],
+      R = 47;
+    var at = function at(a, b) {
+        return [u[0] * a + v[0] * b, u[1] * a + v[1] * b];
+      },
+      deco = [];
+    deco.push({
+      t: 'line',
+      P: [at(-R, 0), at(R, 0)],
+      w: 1.8
+    });
+    deco.push({
+      t: 'poly',
+      P: [at(-R - 3, -3), at(-R + 3, -3), at(-R + 3, 3), at(-R - 3, 3)],
+      fill: W,
+      w: 1.6
+    });
+    for (var k = 0; k < 3; k++) {
+      var x = R - 2 - k * 4.5;
+      deco.push({
+        t: 'line',
+        P: [at(x - 3.5, -3.5), at(x, 0), at(x - 3.5, 3.5)],
+        w: 1.8
+      });
+    }
+    var bx = base.barEnd * R * 0.66;
+    deco.push({
+      t: 'line',
+      P: [at(bx, -7), at(bx, 7)],
+      w: 4.5
+    });
+    return {
+      shape: [_objectSpread(_objectSpread({}, sh), {}, {
+        fill: sh.t === 'poly' ? W : 'none',
+        w: 2.2
+      })],
+      deco
+    };
+  };
+  var c1Render = function c1Render(f, Ms, Md) {
+    var r = function r(c, M) {
+      var P = apply(M, c.P);
+      return c.t === 'poly' ? poly(P, "fill=\"".concat(c.fill || 'none', "\" ").concat(S(c.w))) : pline(P, S(c.w));
+    };
+    return svg(f.shape.map(function (c) {
+      return r(c, Ms);
+    }).join('') + f.deco.map(function (c) {
+      return r(c, Md);
+    }).join(''));
+  };
+  var c1Sig = function c1Sig(f, Ms, Md) {
+    return f.shape.map(function (c) {
+      return apply(Ms, c.P);
+    }).concat(f.deco.map(function (c) {
+      return apply(Md, c.P);
+    })).map(function (P) {
+      return P.map(function (p) {
+        return Math.round(p[0] / 2) + ':' + Math.round(p[1] / 2);
+      }).sort().join(' ');
+    }).sort().join('|');
+  };
+  var c2Fig = function c2Fig(st) {
+    var P = C2SHAPES[st.shape],
+      O = offsetPoly(P, 4.5),
+      id = uid('h'),
+      ns = 'vector-effect="non-scaling-stroke"';
+    var outer = st.dashed ? "fill=\"none\" stroke=\"".concat(INK, "\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" ").concat(ns) : "fill=\"none\" ".concat(S(1.8), " ").concat(ns);
+    return svg("<defs>".concat(hatchDef(id, st.th), "</defs><g transform=\"translate(60 60) rotate(").concat(st.phi, ") scale(").concat(st.s, ")\">").concat(poly(O, outer)).concat(poly(P, "fill=\"url(#".concat(id, ")\" ").concat(S(2), " ").concat(ns)), "</g>"));
+  };
+  var smallSvg = function smallSvg(name, x, y, rot, fill) {
+    var s = SMALL[name],
+      a = "fill=\"".concat(fill, "\" ").concat(S(1.8));
+    return "<g transform=\"translate(".concat(f1(x), " ").concat(f1(y), ") rotate(").concat(rot, ")\">").concat(s.P ? poly(s.P, a) : s.c.replace('/>', " ".concat(a, "/>")), "</g>");
+  };
+  var clipN = function clipN(P, n) {
+    var side = function side(p) {
+        return p[0] * n[0] + p[1] * n[1];
+      },
+      out = [];
+    for (var i = 0; i < P.length; i++) {
+      var a = P[i],
+        b = P[(i + 1) % P.length],
+        sa = side(a),
+        sb = side(b);
+      if (sa >= -1e-9) out.push(a);
+      if (sa >= -1e-9 !== sb >= -1e-9) {
+        var t = sa / (sa - sb);
+        out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+      }
+    }
+    return out;
+  };
+  var wedge = function wedge(P, th, k) {
+    // the 1/k slice of a shape centred on 0,0, starting at angle th
+    var Q = clipN(P, [-Math.sin(th), Math.cos(th)]);
+    if (k > 2) {
+      var t2 = th + TAU / k;
+      Q = clipN(Q, [Math.sin(t2), -Math.cos(t2)]);
+    }
+    return Q;
+  };
+  var piece = function piece(bn, k) {
+    var P = BIG[bn].P(),
+      cand = [];
+    P.forEach(function (p, i) {
+      var q = P[(i + 1) % P.length];
+      cand.push(Math.atan2(p[1], p[0]), Math.atan2((p[1] + q[1]) / 2, (p[0] + q[0]) / 2));
+    });
+    var W = wedge(P, BIG[bn].circle ? pick([0, Math.PI / 2, Math.PI / 4]) : pick(cand), k),
+      c = centroid(W);
+    return W.map(function (_ref10) {
+      var _ref11 = _slicedToArray(_ref10, 2),
+        x = _ref11[0],
+        y = _ref11[1];
+      return [x - c[0], y - c[1]];
+    });
+  };
+  var D1 = function D1(k, ok) {
+    var names = Object.keys(SMALL),
+      bigs = Object.keys(BIG).filter(function (b) {
+        return canCut(b, k);
+      }),
+      bn = pick(bigs);
+    var mode = ok ? 'ok' : pick(['nopair', 'nopair', 'wrongfrac', 'wrongfrac', 'otherbig', 'neither']);
+    var pb = bn,
+      pk = k;
+    var own = piece(bn, k),
+      nv = BIG[bn].circle ? 0 : own.length,
+      pairT = pick(names.filter(function (n) {
+        return SMALL[n].f !== nv;
+      }));
+    var blackT = pairT;
+    if (mode === 'nopair' || mode === 'neither') {
+      var fam = names.filter(function (n) {
+        return n !== pairT && SMALL[n].f === SMALL[pairT].f;
+      });
+      blackT = fam.length && chance(.7) ? pick(fam) : pick(names.filter(function (n) {
+        return n !== pairT;
+      }));
+    }
+    if (mode === 'wrongfrac') {
+      var ks = [2, 3, 4, 6].filter(function (x) {
+        return x !== k && canCut(bn, x);
+      });
+      if (ks.length) pk = pick(ks);else pb = pick(Object.keys(BIG).filter(function (b) {
+        return b !== bn && canCut(b, k);
+      }));
+    }
+    if (mode === 'otherbig' || mode === 'neither') {
+      var o = Object.keys(BIG).filter(function (b) {
+        return b !== bn && canCut(b, k);
+      });
+      pb = o.length ? pick(o) : bn;
+      if (pb === bn) pk = [2, 3, 4, 6].find(function (x) {
+        return x !== k && canCut(bn, x);
+      });
+    }
+    var pc = pb === bn && pk === k ? own : piece(pb, pk),
+      frTxt = "a ".concat(FR[pk], " of ").concat(pb === bn ? 'the big' : 'a', " ").concat(pb);
+    var why;
+    if (ok) why = "A black and a white ".concat(pairT, ", and the small white shape is a ").concat(FR[k], " of the big ").concat(bn, ".");else if (mode === 'nopair') why = "The small white shape is a ".concat(FR[k], " of the big ").concat(bn, ", but the black ").concat(blackT, " doesn't match the white ").concat(pairT, ".");else if (mode === 'neither') why = "The black ".concat(blackT, " doesn't match the white ").concat(pairT, ", and the small white shape is ").concat(frTxt, ", not a ").concat(FR[k], " of the big ").concat(bn, ".");else why = "There is a black and white ".concat(pairT, ", but the small white shape is ").concat(frTxt, ", not a ").concat(FR[k], " of the big ").concat(bn, ".");
+    var big = tf(BIG[bn].P(), 60, 58, BIG[bn].circle ? 0 : rnd(0, TAU));
+    var spots;
+    for (var t = 0; t < 500; t++) {
+      spots = [0, 1, 2].map(function () {
+        return [rnd(16, 104), rnd(16, 104)];
+      });
+      if (spots.every(function (p, i) {
+        return spots.every(function (q, j) {
+          return i >= j || Math.hypot(p[0] - q[0], p[1] - q[1]) > 30;
+        });
+      })) break;
+    }
+    var sc = {
+      2: .42,
+      3: .58,
+      4: .6,
+      6: .8
+    }[pk];
+    var out = poly(big, "fill=\"#fff\" ".concat(S(2))) + shuffle(['w', 'k', 'h']).map(function (it, i) {
+      var _spots$i = _slicedToArray(spots[i], 2),
+        x = _spots$i[0],
+        y = _spots$i[1];
+      if (it === 'h') return poly(tf(pc, x, y, rnd(0, TAU), sc), "fill=\"#fff\" ".concat(S(1.8)));
+      return smallSvg(it === 'w' ? pairT : blackT, x, y, ri(0, 359), it === 'w' ? W : K);
+    }).join('');
+    return {
+      svg: svg(out),
+      why
+    };
+  };
+  /* --- D2: layering rules (top only / bottom only / top and bottom / full order) --- */
+  var D2 = function D2(c, i, ok) {
+    var pr = PAIRINGS[i != null && i < 3 ? i : ri(0, 2)].map(function (_ref14) {
+      var _ref15 = _slicedToArray(_ref14, 2),
+        x = _ref15[0],
+        y = _ref15[1];
+      var o = [[x, y], [y, x]].filter(function (_ref16) {
+        var _ref17 = _slicedToArray(_ref16, 2),
+          f = _ref17[0],
+          b = _ref17[1];
+        return legal(c.v, f, b);
+      });
+      return pick(o);
+    });
+    var cands = pr.map(function (p, k) {
+      return [[p[0], p[1]], [p[1], p[0]]].filter(function (_ref18) {
+        var _ref19 = _slicedToArray(_ref18, 2),
+          f = _ref19[0],
+          b = _ref19[1];
+        return legal(c.v, f, b);
+      }).length === 1 ? k : -1;
+    }).filter(function (k) {
+      return k >= 0;
+    });
+    var flip = ok ? -1 : pick(cands);
+    var spots = shuffle(pick([[[36, 38], [84, 82]], [[36, 82], [84, 38]], [[60, 32], [60, 88]], [[32, 60], [88, 60]]]));
+    var nm = function nm(i) {
+      return LAYER[c.order[i]].n;
+    };
+    var out = '',
+      why = 'Every overlap follows the rule.';
+    pr.forEach(function (_ref20, k) {
+      var _ref21 = _slicedToArray(_ref20, 2),
+        f = _ref21[0],
+        b = _ref21[1];
+      if (k === flip) {
+        var _ref22 = [b, f];
+        f = _ref22[0];
+        b = _ref22[1];
+        why = c.v === 'full' ? "Here the ".concat(nm(f), " is in front of the ").concat(nm(b), ". In the examples it's the other way round.") : b === 0 && c.v !== 'bottom' ? "Here the ".concat(nm(0), " is underneath the ").concat(nm(f), ". It should always be on top.") : "Here the ".concat(nm(3), " is on top of the ").concat(nm(b), ". It should always be underneath.");
+      }
+      var a = rnd(0, TAU),
+        d = 16,
+        g = spots[k];
+      var pb = [g[0] - Math.cos(a) * d / 2, g[1] - Math.sin(a) * d / 2],
+        pf = [g[0] + Math.cos(a) * d / 2, g[1] + Math.sin(a) * d / 2];
+      var draw = function draw(key, p) {
+        return "<g transform=\"translate(".concat(f1(p[0]), " ").concat(f1(p[1]), ") rotate(").concat(ri(-40, 40), ")\">").concat(LAYER[key].d(uid('h')), "</g>");
+      };
+      out += draw(c.order[b], pb) + draw(c.order[f], pf);
+    });
+    return {
+      svg: svg(out),
+      why
+    };
+  };
+  /* --- Number sequences (focus: two sequences taking turns) --- */
+  var seqStep = function seqStep(kind, v, i) {
+    return kind[0] === '+' ? v + kind[1] : kind[0] === '-' ? v - kind[1] : kind[0] === 'x' ? v * kind[1] : kind[0] === 'g' ? v + kind[1] + i * kind[2] : v;
+  };
+  var interleaved = function interleaved(lv) {
+    for (;;) {
+      var kinds = lv === 1 ? [['+', ri(1, 5)], ['+', ri(2, 6)]] : lv === 2 ? shuffle([['+', ri(2, 7)], pick([['-', ri(1, 4)], ['x', 2], ['+', ri(8, 12)]])]) : shuffle([pick([['x', 2], ['x', 3], ['g', 1, 1]]), pick([['-', ri(2, 6)], ['+', ri(3, 9)], ['g', 2, 2]])]);
+      var st = [ri(1, lv === 3 ? 6 : 12), ri(1, lv === 3 ? 20 : 15)];
+      if (kinds.some(function (k) {
+        return k[0] === '-';
+      })) st[kinds.findIndex(function (k) {
+        return k[0] === '-';
+      })] += ri(20, 35);
+      var n = ri(6, 8),
+        terms = [],
+        sub = [[st[0]], [st[1]]];
+      while (sub[0].length + sub[1].length < n + 1) {
+        for (var _i3 = 0, _arr2 = [0, 1]; _i3 < _arr2.length; _i3++) {
+          var j = _arr2[_i3];
+          var s = sub[j];
+          s.push(seqStep(kinds[j], s[s.length - 1], s.length - 1));
+        }
+      }
+      for (var i = 0; i < n + 1; i++) terms.push(sub[i % 2][Math.floor(i / 2)]);
+      var ans = terms[n],
+        shown = terms.slice(0, n);
+      if (terms.some(function (t) {
+        return t < 0 || t > 400;
+      }) || new Set(shown).size < 4) continue;
+      var odd = shown.filter(function (_, i) {
+          return i % 2 === 0;
+        }),
+        even = shown.filter(function (_, i) {
+          return i % 2 === 1;
+        }),
+        nextIsOdd = n % 2 === 0;
+      return {
+        shown,
+        ans,
+        solution: "Two sequences take turns. 1st, 3rd, 5th\u2026 terms: ".concat(odd.join(', '), " (").concat(stepTxt(kinds[0]), "). 2nd, 4th, 6th\u2026 terms: ").concat(even.join(', '), " (").concat(stepTxt(kinds[1]), "). The next term belongs to the ").concat(nextIsOdd ? 'first' : 'second', " sequence, so it is <b>").concat(ans, "</b>.")
+      };
+    }
+  };
+  var otherSeq = function otherSeq(lv) {
+    for (;;) {
+      var r = otherSeq1(lv);
+      if (r.shown.every(function (v) {
+        return v >= 0;
+      }) && r.ans >= 0) return r;
+    }
+  };
+  var otherSeq1 = function otherSeq1(lv) {
+    var t = pick(lv === 1 ? ['alt', 'grow', 'plain'] : lv === 2 ? ['alt', 'grow', 'square', 'tri'] : ['fib', 'mulinc', 'grow2', 'square']);
+    var s = [],
+      sol = '';
+    if (t === 'plain') {
+      var d = ri(3, 9),
+        a = ri(1, 20),
+        down = chance(.4);
+      s = Array.apply(null, Array(6)).map(function (_, i) {
+        return down ? a + 60 - d * i : a + d * i;
+      });
+      sol = "".concat(down ? 'Take away' : 'Add', " ").concat(d, " each time.");
+    }
+    if (t === 'alt') {
+      var _a2 = ri(3, 9),
+        b = ri(1, _a2 - 1),
+        x = ri(10, 30);
+      s = [x];
+      for (var i = 1; i < 7; i++) s.push(s[i - 1] + (i % 2 ? -_a2 : b));
+      sol = "The steps take turns: take away ".concat(_a2, ", then add ").concat(b, ".");
+      if (chance(.5)) {
+        s = [x];
+        for (var _i4 = 1; _i4 < 7; _i4++) s.push(s[_i4 - 1] + (_i4 % 2 ? _a2 : -b));
+        sol = "The steps take turns: add ".concat(_a2, ", then take away ").concat(b, ".");
+      }
+    }
+    if (t === 'grow') {
+      var _a3 = ri(1, 10),
+        _d = pick([1, 2]),
+        _down = chance(.35);
+      s = [_down ? _a3 + 60 : _a3];
+      for (var _i5 = 1; _i5 < 6; _i5++) s.push(s[_i5 - 1] + (_down ? -1 : 1) * _d * _i5);
+      sol = "The gaps ".concat(_down ? 'shrink the number by' : 'grow', ": ").concat([1, 2, 3, 4, 5].map(function (i) {
+        return _d * i;
+      }).join(', '), "\u2026 so next ").concat(_down ? 'take away' : 'add', " ").concat(_d * 6, ".");
+    }
+    if (t === 'grow2') {
+      var _a4 = ri(1, 5);
+      s = [_a4];
+      for (var _i6 = 1; _i6 < 6; _i6++) s.push(s[_i6 - 1] + _i6 * _i6);
+      sol = 'The gaps are square numbers: 1, 4, 9, 16, 25… so next add 36.';
+    }
+    if (t === 'square') {
+      var off = pick([0, 1, -1, 2]);
+      s = [1, 2, 3, 4, 5, 6, 7].map(function (n) {
+        return n * n + off;
+      });
+      sol = "These are the square numbers".concat(off ? " ".concat(off > 0 ? 'plus' : 'minus', " ").concat(Math.abs(off)) : '', ": 1\xD71, 2\xD72, 3\xD73\u2026");
+    }
+    if (t === 'tri') {
+      s = [1, 3, 6, 10, 15, 21, 28];
+      sol = 'The gaps grow by one each time: +2, +3, +4, +5, +6… (triangle numbers).';
+    }
+    if (t === 'fib') {
+      var _a5 = ri(1, 6),
+        _b = ri(2, 10);
+      s = [_a5, _b];
+      for (var _i7 = 2; _i7 < 7; _i7++) s.push(s[_i7 - 1] + s[_i7 - 2]);
+      sol = 'Each number is the two before it added together.';
+    }
+    if (t === 'mulinc') {
+      var _a6 = ri(1, 4);
+      s = [_a6];
+      for (var _i8 = 1; _i8 < 6; _i8++) s.push(s[_i8 - 1] * _i8);
+      sol = 'Multiply by 1, then 2, then 3, then 4… each time.';
+    }
+    var ans = s[s.length - 1];
+    return {
+      shown: s.slice(0, -1),
+      ans,
+      solution: sol + " The answer is <b>".concat(ans, "</b>.")
+    };
+  };
+  var buildQuestion = function buildQuestion(rule, format) {
+    if (format === 'analogy') {
+      var q = rule.analogy();
+      var _opts = shuffle([Object.assign({}, q.answer, {
+        ok: true
+      })].concat(q.wrongs));
+      return {
+        rule,
+        format,
+        a: q.a,
+        b: q.b,
+        c: q.c,
+        opts: _opts,
+        explain: rule.explain(q)
+      };
+    }
+    var ctx = rule.ctx ? rule.ctx() : {};
+    if (format === 'odd') {
+      var _opts2 = shuffle([0, 1, 2, 3].map(function (i) {
+        return rule.fit(ctx, i);
+      }).concat([Object.assign({}, rule.miss(ctx, 9), {
+        ok: true
+      })]));
+      return {
+        rule,
+        format,
+        opts: _opts2,
+        explain: rule.explain(ctx)
+      };
+    }
+    var n = format === 'like3' ? 3 : 2,
+      ex = [];
+    for (var i = 0; i < n; i++) ex.push(rule.fit(ctx, i).svg);
+    var opts = shuffle([Object.assign({}, rule.fit(ctx, 9), {
+      ok: true
+    })].concat([0, 1, 2, 3].map(function () {
+      return rule.miss(ctx, 9);
+    })));
+    return {
+      rule,
+      format,
+      ex,
+      opts,
+      explain: rule.explain(ctx)
+    };
+  }; //GEN-END
+  /* ===== Progress (this device only) ===== */
+  var chooseRule = function chooseRule() {
+    var sel = $('pick').value;
+    var one = RULES.filter(function (r) {
+      return r.id === sel;
+    })[0];
+    if (one) return one;
+    var pool = RULES.filter(function (r) {
+      return sel === 'all' || (sel === 'shapes' ? !r.verbal : r.verbal);
+    });
+    if (pool.length > 1) pool = pool.filter(function (r) {
+      return r.id !== last;
+    });
+    var w = pool.map(function (r) {
+      var s = stat(r.id),
+        acc = (s.c + 1) / (s.a + 2);
+      return (1 + 3 * (1 - acc)) * (r.week === latestWeek ? 1.4 : 1);
+    });
+    var x = Math.random() * w.reduce(function (p, q) {
+      return p + q;
+    }, 0);
+    for (var i = 0; i < pool.length; i++) {
+      x -= w[i];
+      if (x <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  };
+  var levelFor = function levelFor(r) {
+    var v = $('lvl').value;
+    if (v !== 'auto') return +v;
+    return stat(r.id).lv || 1;
+  };
+  var adjustLevel = function adjustLevel(r, ok) {
+    if ($('lvl').value !== 'auto') return;
+    var s = stat(r.id);
+    s.lv = s.lv || 1;
+    if (ok) {
+      s.run = (s.run || 0) + 1;
+      if (s.run >= 3 && s.lv < 3) {
+        s.lv++;
+        s.run = 0;
+      }
+    } else {
+      s.run = 0;
+      if (s.lv > 1) s.lv--;
+    }
+  };
+  /* ===== UI ===== */
+  var render = function render() {
+    var q = cur;
+    if (q.format === 'verbal') {
+      var v = q.v;
+      var body;
+      if (v.mode === 'input') body = "<div class=\"vq\">".concat(v.stem, "<div><input id=\"ans\" class=\"ans\" type=\"text\" autocomplete=\"off\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" maxlength=\"").concat(v.maxlength, "\" ").concat(v.inputmode === 'numeric' ? 'inputmode="numeric" pattern="[0-9]*"' : '', " aria-label=\"Your answer\"><button class=\"btn\" id=\"chk\" type=\"button\">Check</button></div></div>");else {
+        var g = function g(ws, gi) {
+          return "<span class=\"grp\">(".concat(ws.map(function (w, i) {
+            return "<button class=\"wb\" type=\"button\" data-g=\"".concat(gi, "\" data-i=\"").concat(i, "\">").concat(w, "</button>");
+          }).join(''), ")</span>");
+        };
+        body = "<div class=\"vq\">".concat(v.parts[0], " ").concat(g(v.parts[1], 0), " ").concat(v.parts[2], " ").concat(g(v.parts[3], 1), " ").concat(v.parts[4], "<div><button class=\"btn\" id=\"chk\" type=\"button\" disabled>Check</button></div></div>");
+      }
+      $('qa').innerHTML = "<div class=\"prompt\">".concat(v.prompt, "</div>").concat(body, "<div id=\"fb\"></div>");
+      sel = [-1, -1];
+      return;
+    }
+    var stage = '';
+    if (q.format === 'analogy') stage = "<div class=\"stage\">".concat(fig(q.a), "<span class=\"sym\">\u2192</span>").concat(fig(q.b), "<span class=\"sym\">:</span>").concat(fig(q.c), "<span class=\"sym\">\u2192</span><div class=\"fig\"><span class=\"qm\">?</span></div></div>");else if (q.ex) stage = "<div class=\"stage\">".concat(q.ex.map(fig).join(''), "</div>");
+    $('qa').innerHTML = "<div class=\"prompt\">".concat(PROMPTS[q.format], "</div>").concat(stage, "\n   <div class=\"opts\" id=\"opts\">").concat(q.opts.map(function (o, i) {
+      return "<button class=\"opt\" type=\"button\" data-i=\"".concat(i, "\" aria-label=\"Option ").concat(L[i], "\">").concat(fig(o.svg), "<b>").concat(L[i], "</b></button>");
+    }).join(''), "</div>\n   <div id=\"fb\"></div>");
+  };
+  var next = function next() {
+    var r = chooseRule();
+    last = r.id;
+    if (r.verbal) {
+      var lv = levelFor(r);
+      cur = {
+        rule: r,
+        format: 'verbal',
+        lv,
+        v: r.make(lv)
+      };
+    } else cur = buildQuestion(r, chooseFormat(r));
+    done = false;
+    render();
+    var a = $('ans');
+    if (a) try {
+      a.focus();
+    } catch (e) {}
+  };
+  var score = function score(ok) {
+    var s = stat(cur.rule.id);
+    s.a++;
+    if (ok) s.c++;
+    if (cur.rule.verbal) adjustLevel(cur.rule, ok);
+    saveProg();
+    sess.n++;
+    if (ok) {
+      sess.c++;
+      sess.streak++;
+    } else sess.streak = 0;
+    $('sc').textContent = "Score ".concat(sess.c, " / ").concat(sess.n);
+    $('st').textContent = "Streak ".concat(sess.streak);
+  };
+  var feedback = function feedback(ok, head, body) {
+    var lvTag = cur.format === 'verbal' ? "<span class=\"tag\">".concat(LEVEL_NAME[cur.lv], " question</span>") : '';
+    $('fb').innerHTML = "<div class=\"fb ".concat(ok ? 'good' : 'poor', "\"><h2>").concat(head, "</h2>").concat(body, "<span class=\"tag\">").concat(cur.rule.title, "</span>").concat(lvTag, "<br>\n    <button class=\"btn\" id=\"nx\" type=\"button\">Next puzzle</button></div>");
+    $('nx').focus();
+    drawProg();
+  };
+  var answer = function answer(i) {
+    if (done) return;
+    done = true;
+    var q = cur,
+      ok = !!q.opts[i].ok;
+    var ci = 0;
+    q.opts.forEach(function (o, k) {
+      if (o.ok) ci = k;
+    });
+    score(ok);
+    var btns = $('opts').getElementsByClassName('opt');
+    btns[ci].className += ' right';
+    if (!ok) btns[i].className += ' wrong';
+    var why = '';
+    if (!ok) why = "<p><strong>Why not ".concat(L[i], "?</strong> ").concat(q.format === 'odd' ? 'It fits the same rule as the others.' : q.opts[i].why, "</p>");
+    var odd = q.format === 'odd' ? "<p><strong>Why ".concat(L[ci], "?</strong> ").concat(q.opts[ci].why, "</p>") : '';
+    feedback(ok, ok ? 'Yes, well done!' : "Not quite. The answer is ".concat(L[ci], "."), "".concat(why).concat(odd, "<p><strong>The rule:</strong> ").concat(q.explain, "</p>"));
+  };
+  var checkVerbal = function checkVerbal() {
+    if (done) return;
+    var v = cur.v;
+    var ok;
+    if (v.mode === 'input') {
+      var el = $('ans'),
+        val = (el.value || '').replace(/\s+/g, '').toLowerCase();
+      if (!val) return;
+      ok = val === v.answer.toLowerCase();
+      el.className += ok ? ' right' : ' wrong';
+      el.disabled = true;
+    } else {
+      if (sel[0] < 0 || sel[1] < 0) return;
+      ok = sel[0] === v.ans[0] && sel[1] === v.ans[1];
+      var bs = $('qa').getElementsByClassName('wb');
+      for (var k = 0; k < bs.length; k++) {
+        var b = bs[k],
+          g = +b.getAttribute('data-g'),
+          i = +b.getAttribute('data-i');
+        b.className = 'wb' + (v.ans[g] === i ? ' right' : sel[g] === i ? ' wrong' : '');
+        b.disabled = true;
+      }
+    }
+    done = true;
+    $('chk').disabled = true;
+    score(ok);
+    feedback(ok, ok ? 'Yes, well done!' : 'Not quite.', "<p><strong>Answer:</strong> ".concat(v.solution, "</p><p><strong>Tip:</strong> ").concat(v.explain, "</p>"));
+  };
+  var drawProg = function drawProg() {
+    var weeks = [];
+    RULES.forEach(function (r) {
+      if (weeks.indexOf(r.week) < 0) weeks.push(r.week);
+    });
+    weeks.sort(function (a, b) {
+      return b - a;
+    });
+    $('pg').innerHTML = weeks.map(function (w) {
+      return "<div class=\"wk\">Week ".concat(w).concat(w === 2 ? ' · word and number puzzles' : w === 1 ? ' · shape puzzles' : '', "</div>") + RULES.filter(function (r) {
+        return r.week === w;
+      }).map(function (r) {
+        var s = stat(r.id),
+          p = s.a ? Math.round(100 * s.c / s.a) : 0;
+        return "<div class=\"pr\"><span class=\"nm\">".concat(r.title, " <span class=\"hint\">\xB7 ").concat(r.from).concat(r.verbal && s.lv ? " \xB7 ".concat(LEVEL_NAME[s.lv]) : '', "</span></span><span class=\"ct\">").concat(s.a ? s.c + ' / ' + s.a : 'new', "</span><span class=\"track\"><i style=\"width:").concat(p, "%\"></i></span></div>");
+      }).join('');
+    }).join('');
+  };
+  //GEN-START
+  /* ===== Drawing helpers ===== */
+  var rnd = function rnd(a, b) {
+    return a + Math.random() * (b - a);
+  };
+  var ri = function ri(a, b) {
+    return Math.floor(rnd(a, b + 1));
+  };
+  var pick = function pick(a) {
+    return a[Math.floor(Math.random() * a.length)];
+  };
+  var chance = function chance(p) {
+    return Math.random() < p;
+  };
+  var shuffle = function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var _ref = [a[j], a[i]];
+      a[i] = _ref[0];
+      a[j] = _ref[1];
+    }
+    return a;
+  };
+  var D = Math.PI / 180,
+    TAU = Math.PI * 2;
+  var UID = 0;
+  var uid = function uid(p) {
+    return p + ++UID + '_' + Math.floor(Math.random() * 1e6);
+  };
+  var INK = '#141414',
+    W = '#ffffff',
+    G = '#b9b9b9',
+    K = '#1b1b1b';
+  var f1 = function f1(n) {
+    return Math.round(n * 10) / 10;
+  };
+  var pts = function pts(P) {
+    return P.map(function (p) {
+      return f1(p[0]) + ',' + f1(p[1]);
+    }).join(' ');
+  };
+  var S = function S() {
+    var w = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 2.2;
+    return "stroke=\"".concat(INK, "\" stroke-width=\"").concat(w, "\" stroke-linejoin=\"round\"");
+  };
+  var poly = function poly(P) {
+    var a = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
+    return "<polygon points=\"".concat(pts(P), "\" ").concat(a, "/>");
+  };
+  var pline = function pline(P) {
+    var a = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
+    return "<polyline points=\"".concat(pts(P), "\" fill=\"none\" ").concat(a, "/>");
+  };
+  var seg = function seg(p, q) {
+    var a = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : '';
+    return "<line x1=\"".concat(f1(p[0]), "\" y1=\"").concat(f1(p[1]), "\" x2=\"").concat(f1(q[0]), "\" y2=\"").concat(f1(q[1]), "\" ").concat(a, "/>");
+  };
+  var svg = function svg(inner) {
+    return "<svg viewBox=\"0 0 120 120\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">".concat(inner, "</svg>");
+  };
+  var inBox = function inBox(P) {
+    var m = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 4;
+    return P.every(function (_ref2) {
+      var _ref3 = _slicedToArray(_ref2, 2),
+        x = _ref3[0],
+        y = _ref3[1];
+      return x >= m && x <= 120 - m && y >= m && y <= 120 - m;
+    });
+  };
+  var centroid = function centroid(P) {
+    return [P.reduce(function (s, p) {
+      return s + p[0];
+    }, 0) / P.length, P.reduce(function (s, p) {
+      return s + p[1];
+    }, 0) / P.length];
+  };
+  var sideName = function sideName(n) {
+    return {
+      3: 'triangle',
+      4: '4-sided shape',
+      5: 'pentagon',
+      6: 'hexagon',
+      7: 'heptagon',
+      8: 'octagon',
+      9: 'nonagon'
+    }[n] || n + '-sided shape';
+  };
+
+  /* ===== Question-type registry =====
+     Each entry is one "idea" taken from a question she got wrong.
+     Similarity rules give fit(ctx,i) and miss(ctx,i), each returning {svg, why}.
+     Transformation rules give analogy() returning {a,b,c,answer:{svg,why},wrongs:[{svg,why}x4]}.
+     formats: like2 (most like the two), like3 (best matches the three), odd (odd one out).
+     To add a new week: append entries with week:N. Old entries stay in rotation. */
+  var RULES = [];
+
+  /* --- A1: "number of X = number of Y" (week 1 photo: lines = star points) --- */
+  var A1V = {
+    'lines-points': {
+      t: 'Count the straight lines in each picture (dividers and long lines). The number of lines is the same as the number of points on each star.'
+    },
+    'smalls-sides': {
+      t: 'Count the small shapes, wherever they are. There are always as many small shapes as the big shape has sides.'
+    },
+    'black-white': {
+      t: 'Count the black shapes and the white shapes. There are always the same number of each (ignore the grey ones).'
+    },
+    'lines-sides': {
+      t: 'Count the straight lines crossing the picture. There are always as many lines as the shape has sides.'
+    },
+    'points-sides': {
+      t: 'Count the points on the star and the sides of the shape around it. They are always the same number.'
+    }
+  };
+  RULES.push({
+    id: 'lines-points',
+    week: 1,
+    from: 'Most like the two (Q3)',
+    title: 'Count one thing = count another',
+    formats: ['like2', 'like3', 'odd'],
+    ctx: function ctx() {
+      return {
+        v: pick(Object.keys(A1V))
+      };
+    },
+    explain: function explain(c) {
+      return A1V[c.v].t + ' Colours, sizes and directions don\'t matter.';
+    },
+    fit: function fit(c) {
+      return A1(c.v, true);
+    },
+    miss: function miss(c) {
+      return A1(c.v, false);
+    }
+  });
+  var offBy = function offBy(p, lo, hi) {
+    var all = [p - 2, p - 1, p + 1, p + 2].filter(function (v) {
+        return v >= lo && v <= hi;
+      }),
+      near = all.filter(function (v) {
+        return Math.abs(v - p) === 1;
+      });
+    return pick(near.length && chance(.75) ? near : all);
+  };
+  var relTxt = function relTxt(d) {
+    return {
+      '-1': 'one fewer side',
+      '1': 'one more side',
+      '-2': 'two fewer sides',
+      '2': 'two more sides',
+      '0': 'the same number of sides'
+    }[d];
+  };
+  RULES.push({
+    id: 'one-fewer-side',
+    week: 1,
+    from: 'Most like the two (Q4)',
+    title: 'Inside shape vs outside shape: count the sides',
+    formats: ['like2', 'like3', 'odd'],
+    ctx: function ctx() {
+      return {
+        d: pick([-1, -1, 1, -2, 2, 0])
+      };
+    },
+    explain: function explain(c) {
+      return "Count the sides of the outside shape and the inside shape. The inside shape always has ".concat(relTxt(c.d).toUpperCase(), " than the outside shape. Arrows and shading are just there to distract you.");
+    },
+    fit: function fit(c) {
+      return A2(c.d, true);
+    },
+    miss: function miss(c) {
+      return A2(c.d, false);
+    }
+  });
+  var B1S = {
+    triangle: function triangle(x, y, r, t) {
+      return ngon(3, x, y, r * 1.1, t);
+    },
+    square: function square(x, y, r, t) {
+      return ngon(4, x, y, r, t);
+    },
+    pentagon: function pentagon(x, y, r, t) {
+      return ngon(5, x, y, r, t);
+    },
+    hexagon: function hexagon(x, y, r, t) {
+      return ngon(6, x, y, r, t);
+    },
+    '4-point star': function point_star(x, y, r, t) {
+      return starP(4, x, y, r * 1.15, r * .45, t);
+    },
+    '5-point star': function point_star(x, y, r, t) {
+      return starP(5, x, y, r * 1.1, r * .5, t);
+    },
+    rectangle: function rectangle(x, y, r, t) {
+      return [[-1.3, -.65], [1.3, -.65], [1.3, .65], [-1.3, .65]].map(function (_ref4) {
+        var _ref5 = _slicedToArray(_ref4, 2),
+          a = _ref5[0],
+          b = _ref5[1];
+        return [x + r * (a * Math.cos(t) - b * Math.sin(t)), y + r * (a * Math.sin(t) + b * Math.cos(t))];
+      });
+    }
+  };
+  var B1V = {
+    pair: 'where the TWO MATCHING shapes overlap (and nowhere else)',
+    odd: 'where the DIFFERENT shape overlaps one of the matching shapes',
+    all: 'where ALL THREE shapes overlap'
+  };
+  RULES.push({
+    id: 'overlap-matching',
+    week: 1,
+    from: 'Odd one out (Q10)',
+    title: 'Which overlap is shaded',
+    formats: ['odd', 'like3'],
+    ctx: function ctx() {
+      return {
+        v: pick(['pair', 'pair', 'odd', 'all'])
+      };
+    },
+    explain: function explain(c) {
+      return "Each picture has two shapes that are the same (they can be different sizes or turned) and one different shape. The black part is always ".concat(B1V[c.v], ". Check which outlines surround the black part.");
+    },
+    fit: function fit(c) {
+      return _B(c.v, true);
+    },
+    miss: function miss(c) {
+      return _B(c.v, false);
+    }
+  });
+  var GREY_STRAIGHT = [function () {
+    return "<rect x=\"-6\" y=\"-9\" width=\"12\" height=\"18\" fill=\"".concat(G, "\" ").concat(S(1.6), "/>");
+  }, function () {
+    return poly(ngon(6, 0, 0, 9), "fill=\"".concat(G, "\" ").concat(S(1.6)));
+  }, function () {
+    return poly(ngon(3, 0, 0, 11), "fill=\"".concat(G, "\" ").concat(S(1.6)));
+  }, function () {
+    return poly([[-11, 6], [11, 6], [6, -6], [-6, -6]], "fill=\"".concat(G, "\" ").concat(S(1.6)));
+  }, function () {
+    return poly([[-12, 6], [4, 6], [12, -6], [-4, -6]], "fill=\"".concat(G, "\" ").concat(S(1.6)));
+  }];
+  var GREY_CURVED = [function () {
+    return "<path d=\"M-10 3 A10 10 0 0 1 10 3 Z\" fill=\"".concat(G, "\" ").concat(S(1.6), "/>");
+  }, function () {
+    return "<path d=\"M0 0 L9 -4 A10 10 0 1 1 9 4 Z\" fill=\"".concat(G, "\" ").concat(S(1.6), "/>");
+  }, function () {
+    return "<ellipse rx=\"11\" ry=\"6.5\" fill=\"".concat(G, "\" ").concat(S(1.6), "/>");
+  }, function () {
+    return "<path d=\"M-6 -9 L-6 9 L0 9 A9 9 0 0 0 0 -9 Z\" fill=\"".concat(G, "\" ").concat(S(1.6), "/>");
+  }, function () {
+    return "<path d=\"M-7 7 L-7 -9 A16 16 0 0 1 9 7 Z\" fill=\"".concat(G, "\" ").concat(S(1.6), "/>");
+  }];
+  RULES.push({
+    id: 'curve-match',
+    week: 1,
+    from: 'Odd one out (Q9)',
+    title: 'Thick line and grey shape: curved or straight',
+    formats: ['odd', 'like3'],
+    ctx: function ctx() {
+      return {
+        v: pick(['same', 'same', 'opposite'])
+      };
+    },
+    explain: function explain(c) {
+      return c.v === 'same' ? 'Look at the thick black line and the small grey shape together. If the line is curved, the grey shape has a curved edge. If the line is made of straight pieces, the grey shape has only straight sides.' : 'Look at the thick black line and the small grey shape together. They are always OPPOSITES: a curved line goes with a straight-sided grey shape, and a straight line goes with a grey shape that has a curved edge.';
+    },
+    fit: function fit(c) {
+      return B2(c.v, true);
+    },
+    miss: function miss(c) {
+      return B2(c.v, false);
+    }
+  });
+  var rotM = function rotM(a) {
+    return [Math.cos(a), -Math.sin(a), Math.sin(a), Math.cos(a)];
+  };
+  var refM = function refM(b) {
+    return [Math.cos(2 * b), Math.sin(2 * b), Math.sin(2 * b), -Math.cos(2 * b)];
+  };
+  var IDM = [1, 0, 0, 1];
+  var apply = function apply(M, P) {
+    return P.map(function (_ref0) {
+      var _ref1 = _slicedToArray(_ref0, 2),
+        x = _ref1[0],
+        y = _ref1[1];
+      return [M[0] * x + M[1] * y + 60, M[2] * x + M[3] * y + 60];
+    });
+  };
+  var C1SHAPES = {
+    star: function star() {
+      return {
+        t: 'poly',
+        P: starP(5, 0, 0, 28, 12)
+      };
+    },
+    spiral: function spiral() {
+      var P = [];
+      for (var a = 0; a <= 15.5; a += 0.25) {
+        var r = 2 + a * 1.65;
+        P.push([r * Math.cos(a), r * Math.sin(a)]);
+      }
+      return {
+        t: 'line',
+        P
+      };
+    },
+    flag: function flag() {
+      return {
+        t: 'poly',
+        P: [[-16, 26], [-16, -26], [22, -12], [-10, 0], [-10, 26]]
+      };
+    },
+    lshape: function lshape() {
+      return {
+        t: 'poly',
+        P: [[-20, -24], [-6, -24], [-6, 10], [20, 10], [20, 24], [-20, 24]]
+      };
+    },
+    kite: function kite() {
+      return {
+        t: 'poly',
+        P: [[-24, -4], [2, -27], [17, 6], [-6, 25]]
+      };
+    },
+    moon: function moon() {
+      var P = [];
+      for (var a = -2.4; a <= 2.4; a += 0.2) P.push([26 * Math.cos(a), 26 * Math.sin(a)]);
+      for (var _a = 2.0; _a >= -2.0; _a -= 0.2) P.push([8 + 18 * Math.cos(_a), 18 * Math.sin(_a)]);
+      return {
+        t: 'poly',
+        P
+      };
+    }
+  };
+  var C1T = [{
+    M: rotM(Math.PI),
+    n: 'a half turn (180°)'
+  }, {
+    M: rotM(Math.PI / 2),
+    n: 'a quarter turn clockwise (90°)'
+  }, {
+    M: rotM(-Math.PI / 2),
+    n: 'a quarter turn anticlockwise (90°)'
+  }, {
+    M: rotM(Math.PI / 4),
+    n: 'an eighth of a turn clockwise (45°)'
+  }, {
+    M: rotM(-Math.PI / 4),
+    n: 'an eighth of a turn anticlockwise (45°)'
+  }, {
+    M: rotM(3 * Math.PI / 4),
+    n: 'a turn of 135° clockwise'
+  }, {
+    M: refM(Math.PI / 2),
+    n: 'a mirror image (flipped left to right)',
+    mir: 1
+  }, {
+    M: refM(0),
+    n: 'a mirror image (flipped upside down)',
+    mir: 1
+  }];
+  RULES.push({
+    id: 'half-turn',
+    week: 1,
+    from: 'Shape analogy (Q3)',
+    title: 'Turn or flip the whole picture',
+    formats: ['analogy'],
+    explain: function explain(q) {
+      return "The first picture makes ".concat(q.T.n, " to become the second. EVERYTHING changes together: the shape, the line, its end marks and the thick bar. Do exactly the same to the third picture. ") + (q.T.mir ? 'A mirror image is not the same as a turn: check the shape itself, not just the line.' : 'A turn is not the same as a mirror image, and check the angle: 45°, 90° and 180° all look different.');
+    },
+    analogy() {
+      var T = pick([C1T[0], C1T[0]].concat(_toConsumableArray(C1T.slice(1))));
+      var _shuffle$slice3 = shuffle(Object.keys(C1SHAPES)).slice(0, 2),
+        _shuffle$slice4 = _slicedToArray(_shuffle$slice3, 2),
+        s1 = _shuffle$slice4[0],
+        s2 = _shuffle$slice4[1],
+        al = function al() {
+          return pick([30, 40, 50, 60, 120, 135, 150]) * D;
+        };
+      var X1 = {
+          shape: s1,
+          al: al(),
+          barEnd: pick([1, -1])
+        },
+        X2 = {
+          shape: s2,
+          al: al(),
+          barEnd: pick([1, -1])
+        };
+      var F1 = c1Fig(X1),
+        F2 = c1Fig(X2);
+      if (c1Sig(F1, T.M, T.M) === c1Sig(F1, IDM, IDM)) return this.analogy();
+      var sigs = new Set([c1Sig(F2, T.M, T.M), c1Sig(F2, IDM, IDM)]);
+      var pool = shuffle([].concat(_toConsumableArray(C1T.filter(function (o) {
+        return o !== T;
+      }).map(function (o) {
+        return {
+          M: [o.M, o.M],
+          why: "This is ".concat(o.n, ", not ").concat(T.n, ".")
+        };
+      })), [{
+        M: [T.M, IDM],
+        why: 'The shape has changed, but the line and its end marks have not.'
+      }, {
+        M: [IDM, T.M],
+        why: 'The line has changed, but the shape has not.'
+      }]));
+      var wrongs = [];
+      var _iterator3 = _createForOfIteratorHelper(pool),
+        _step3;
+      try {
+        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+          var o = _step3.value;
+          if (wrongs.length === 4) break;
+          var sg = c1Sig(F2, o.M[0], o.M[1]);
+          if (sigs.has(sg)) continue;
+          sigs.add(sg);
+          wrongs.push({
+            svg: c1Render(F2, o.M[0], o.M[1]),
+            why: o.why
+          });
+        }
+      } catch (err) {
+        _iterator3.e(err);
+      } finally {
+        _iterator3.f();
+      }
+      if (wrongs.length < 4) return this.analogy();
+      return {
+        a: c1Render(F1, IDM, IDM),
+        b: c1Render(F1, T.M, T.M),
+        c: c1Render(F2, IDM, IDM),
+        answer: {
+          svg: c1Render(F2, T.M, T.M),
+          why: "The whole picture has made ".concat(T.n, ".")
+        },
+        wrongs,
+        T
+      };
+    }
+  });
+
+  /* --- C2: turn by some angle; stripes turn too; plus one extra change (outline or size) --- */
+  var C2SHAPES = {
+    arrow: [[-30, 0], [-8, -20], [-8, -9], [28, -9], [28, 9], [-8, 9], [-8, 20]],
+    pencil: [[-26, -13], [14, -13], [30, 0], [14, 13], [-26, 13]],
+    chevron: [[-26, -16], [10, -16], [28, 0], [10, 16], [-26, 16], [-12, 0]],
+    flag: [[-24, -20], [24, -20], [12, -4], [24, 12], [-24, 12]]
+  };
+  var turnTxt = function turnTxt(r) {
+    return {
+      90: 'a quarter turn clockwise (90°)',
+      '-90': 'a quarter turn anticlockwise (90°)',
+      180: 'a half turn (180°)',
+      45: 'an eighth of a turn clockwise (45°)',
+      '-45': 'an eighth of a turn anticlockwise (45°)',
+      135: 'a 135° turn clockwise',
+      '-135': 'a 135° turn anticlockwise'
+    }[r];
+  };
+  var c2Key = function c2Key(s) {
+    return [(s.phi % 360 + 360) % 360, ((s.phi + s.th) % 180 + 180) % 180, s.s.toFixed(2), s.dashed].join('/');
+  };
+  RULES.push({
+    id: 'quarter-turn-hatch',
+    week: 1,
+    from: 'Shape analogy (Q4)',
+    title: 'Turn with the stripes, plus one more change',
+    formats: ['analogy'],
+    explain: function explain(q) {
+      return "The shape makes ".concat(turnTxt(q.rot), ", and the stripes inside turn WITH it. ") + (q.change === 'outline' ? "The outer line also changes from ".concat(q.from, " to ").concat(q.to, ", and the size stays the same.") : "It also gets ".concat(q.f > 1 ? 'BIGGER' : 'SMALLER', ", and the outer line stays the same.")) + ' Check every change before you choose.';
+    },
+    analogy() {
+      var rot = pick([90, -90, 90, -90, 180, 45, -45, 135, -135]),
+        change = pick(['outline', 'outline', 'size']),
+        d0 = chance(.5),
+        _shuffle$slice5 = shuffle(Object.keys(C2SHAPES)).slice(0, 2),
+        _shuffle$slice6 = _slicedToArray(_shuffle$slice5, 2),
+        sa = _shuffle$slice6[0],
+        sc = _shuffle$slice6[1];
+      var f = change === 'size' ? pick([1.4, 1 / 1.4]) : 1;
+      var sz = function sz() {
+        return change === 'size' ? f > 1 ? pick([.75, .85]) : pick([1.2, 1.3]) : pick([.9, 1, 1.3]);
+      };
+      var ang = function ang() {
+        return pick([0, 45, 90, 135, 180, 225, 270, 315]);
+      };
+      var A = {
+          shape: sa,
+          phi: ang(),
+          s: sz(),
+          th: pick([45, 135]),
+          dashed: d0
+        },
+        C = {
+          shape: sc,
+          phi: ang(),
+          s: sz(),
+          th: pick([45, 135, 0]),
+          dashed: d0
+        };
+      var chg = function chg(st) {
+        return change === 'outline' ? _objectSpread(_objectSpread({}, st), {}, {
+          dashed: !d0
+        }) : _objectSpread(_objectSpread({}, st), {}, {
+          s: +(st.s * f).toFixed(3)
+        });
+      };
+      var B = chg(_objectSpread(_objectSpread({}, A), {}, {
+          phi: A.phi + rot
+        })),
+        ans = chg(_objectSpread(_objectSpread({}, C), {}, {
+          phi: C.phi + rot
+        }));
+      var keys = new Set([c2Key(ans)]),
+        wrongs = [];
+      var add = function add(st, why) {
+        var k = c2Key(st);
+        if (wrongs.length < 4 && !keys.has(k)) {
+          keys.add(k);
+          wrongs.push({
+            svg: c2Fig(st),
+            why
+          });
+        }
+      };
+      if (rot % 180 !== 0) add(_objectSpread(_objectSpread({}, ans), {}, {
+        th: C.th - rot
+      }), 'The shape turned, but the stripes didn\'t turn with it.');
+      var pool = shuffle([[_objectSpread(_objectSpread({}, ans), {}, {
+        phi: C.phi - rot
+      }), 'This has turned the wrong way.'], [_objectSpread(_objectSpread({}, ans), {}, {
+        phi: C.phi
+      }), 'This shape hasn\'t turned at all.'], [_objectSpread(_objectSpread({}, ans), {}, {
+        phi: C.phi + rot + (rot > 0 ? 45 : -45)
+      }), 'This has turned too far.'], [_objectSpread(_objectSpread({}, ans), {}, {
+        phi: C.phi + rot / 2
+      }), 'This hasn\'t turned far enough.'], change === 'outline' ? [_objectSpread(_objectSpread({}, ans), {}, {
+        dashed: d0
+      }), "The outer line hasn't changed from ".concat(d0 ? 'dashed' : 'solid', " to ").concat(d0 ? 'solid' : 'dashed', ".")] : [_objectSpread(_objectSpread({}, ans), {}, {
+        s: C.s
+      }), "The size hasn't changed. It should get ".concat(f > 1 ? 'bigger' : 'smaller', ".")], change === 'outline' ? [_objectSpread(_objectSpread({}, ans), {}, {
+        s: C.s > 1.1 ? .85 : 1.35
+      }), 'The size has changed. It should stay the same size.'] : [_objectSpread(_objectSpread({}, ans), {}, {
+        s: +(C.s / f).toFixed(3)
+      }), "This got ".concat(f > 1 ? 'smaller' : 'bigger', " instead of ").concat(f > 1 ? 'bigger' : 'smaller', ".")], change === 'size' ? [_objectSpread(_objectSpread({}, ans), {}, {
+        dashed: !d0
+      }), 'The outer line has changed. Only the size should change.'] : null].filter(Boolean));
+      var _iterator4 = _createForOfIteratorHelper(pool),
+        _step4;
+      try {
+        for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+          var _step4$value = _slicedToArray(_step4.value, 2),
+            st = _step4$value[0],
+            why = _step4$value[1];
+          add(st, why);
+        }
+      } catch (err) {
+        _iterator4.e(err);
+      } finally {
+        _iterator4.f();
+      }
+      return {
+        a: c2Fig(A),
+        b: c2Fig(B),
+        c: c2Fig(C),
+        answer: {
+          svg: c2Fig(ans),
+          why: 'Turned the right amount, stripes turned too, and the extra change is right.'
+        },
+        wrongs,
+        rot,
+        change,
+        f,
+        from: d0 ? 'dashed' : 'solid',
+        to: d0 ? 'solid' : 'dashed'
+      };
+    }
+  });
+
+  /* --- D1: a black/white pair of one small shape + a small white fraction (½ ⅓ ¼ ⅙) of the big shape --- */
+  var SMALL = {
+    square: {
+      f: 4,
+      P: [[-9, -9], [9, -9], [9, 9], [-9, 9]]
+    },
+    rectangle: {
+      f: 4,
+      P: [[-13, -7], [13, -7], [13, 7], [-13, 7]]
+    },
+    parallelogram: {
+      f: 4,
+      P: [[-13, 7], [3, 7], [13, -7], [-3, -7]]
+    },
+    trapezium: {
+      f: 4,
+      P: [[-13, 7], [13, 7], [6, -7], [-6, -7]]
+    },
+    triangle: {
+      f: 3,
+      P: ngon(3, 0, 2, 12)
+    },
+    'right-angled triangle': {
+      f: 3,
+      P: [[-9, 9], [11, 9], [-9, -9]]
+    },
+    pentagon: {
+      f: 5,
+      P: ngon(5, 0, 0, 11)
+    },
+    'house shape': {
+      f: 5,
+      P: [[-9, 10], [9, 10], [9, -2], [0, -11], [-9, -2]]
+    },
+    hexagon: {
+      f: 6,
+      P: ngon(6, 0, 0, 10.5)
+    },
+    circle: {
+      f: 0,
+      c: '<circle r="9.5"/>'
+    },
+    oval: {
+      f: 0,
+      c: '<ellipse rx="13" ry="7"/>'
+    },
+    semicircle: {
+      f: 0,
+      c: '<path d="M-11 4 A11 11 0 0 1 11 4 Z"/>'
+    }
+  };
+  var BIG = {
+    // sym = order of rotational symmetry; any 1/k slice from the centre is exact when k divides it
+    square: {
+      P: function P() {
+        return ngon(4, 0, 0, 30, Math.PI / 4);
+      },
+      sym: 4
+    },
+    rectangle: {
+      P: function P() {
+        return [[-34, -20], [34, -20], [34, 20], [-34, 20]];
+      },
+      sym: 2
+    },
+    hexagon: {
+      P: function P() {
+        return ngon(6, 0, 0, 30, Math.PI / 6);
+      },
+      sym: 6
+    },
+    parallelogram: {
+      P: function P() {
+        return [[-32, 18], [14, 18], [32, -18], [-14, -18]];
+      },
+      sym: 2
+    },
+    octagon: {
+      P: function P() {
+        return ngon(8, 0, 0, 31, Math.PI / 8);
+      },
+      sym: 8
+    },
+    circle: {
+      P: function P() {
+        return ngon(48, 0, 0, 30);
+      },
+      sym: 48,
+      circle: 1
+    },
+    'equilateral triangle': {
+      P: function P() {
+        return ngon(3, 0, 0, 36);
+      },
+      sym: 3
+    }
+  };
+  var FR = {
+      2: 'half',
+      3: 'third',
+      4: 'quarter',
+      6: 'sixth'
+    },
+    canCut = function canCut(b, k) {
+      return BIG[b].circle || BIG[b].sym % k === 0;
+    };
+  var tf = function tf(P, x, y, rot) {
+    var k = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : 1;
+    return P.map(function (_ref12) {
+      var _ref13 = _slicedToArray(_ref12, 2),
+        a = _ref13[0],
+        b = _ref13[1];
+      return [x + k * (a * Math.cos(rot) - b * Math.sin(rot)), y + k * (a * Math.sin(rot) + b * Math.cos(rot))];
+    });
+  };
+  RULES.push({
+    id: 'black-copy',
+    week: 1,
+    from: 'Best matches the three (Q8)',
+    title: 'Black-and-white pair plus a fraction of the big shape',
+    formats: ['like3', 'like2', 'odd'],
+    ctx: function ctx() {
+      return {
+        k: pick([2, 2, 3, 4, 4, 6])
+      };
+    },
+    explain: function explain(c) {
+      return "Each picture needs TWO things: a small shape that appears twice, once black and once white (same shape and size), AND a small white shape that is exactly a ".concat(FR[c.k].toUpperCase(), " of the big shape (shrunk and maybe turned). Check both before you choose.");
+    },
+    fit: function fit(c) {
+      return D1(c.k, true);
+    },
+    miss: function miss(c) {
+      return D1(c.k, false);
+    }
+  });
+  var LAYER = {
+    star: {
+      n: 'black star',
+      d: function d() {
+        return poly(starP(8, 0, 0, 14, 6.5), "fill=\"".concat(K, "\" ").concat(S(1)));
+      }
+    },
+    circle: {
+      n: 'striped circle',
+      d: function d(id) {
+        return "<defs>".concat(hatchDef(id, 45, 4.5), "</defs><circle r=\"11.5\" fill=\"url(#").concat(id, ")\" ").concat(S(2), "/>");
+      }
+    },
+    hexagon: {
+      n: 'long hexagon',
+      d: function d() {
+        return poly([[-9, -21], [9, -21], [13, -8], [9, 21], [-9, 21], [-13, 8]], "fill=\"#fff\" ".concat(S(2)));
+      }
+    },
+    cup: {
+      n: 'cup shape',
+      d: function d() {
+        return "<path d=\"M-10 -12 Q0 -8 10 -12 L10 4 Q10 13 0 13 Q-10 13 -10 4 Z\" fill=\"#fff\" ".concat(S(2), "/>");
+      }
+    },
+    triangle: {
+      n: 'grey triangle',
+      d: function d() {
+        return poly(ngon(3, 0, 2, 15), "fill=\"".concat(G, "\" ").concat(S(2)));
+      }
+    }
+  };
+  var PAIRINGS = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
+  var legal = function legal(v, f, b) {
+    return !((v === 'top' || v === 'topbottom') && b === 0) && !((v === 'bottom' || v === 'topbottom') && f === 3) && !(v === 'full' && f > b);
+  };
+  RULES.push({
+    id: 'layer-order',
+    week: 1,
+    from: 'Best matches the three (Q9)',
+    title: 'Which shape is on top',
+    formats: ['like3', 'odd'],
+    ctx: function ctx() {
+      return {
+        order: shuffle(Object.keys(LAYER)).slice(0, 4),
+        v: pick(['topbottom', 'topbottom', 'top', 'bottom', 'full'])
+      };
+    },
+    explain: function explain(c) {
+      var n = function n(i) {
+        return LAYER[c.order[i]].n;
+      };
+      var pre = 'Look at which shape is on top wherever two shapes overlap. ';
+      return pre + {
+        topbottom: "The ".concat(n(0), " is ALWAYS on the top layer and the ").concat(n(3), " is ALWAYS on the bottom layer. The other two can go either way round."),
+        top: "The ".concat(n(0), " is ALWAYS on top of whatever it touches. Everything else can go either way round."),
+        bottom: "The ".concat(n(3), " is ALWAYS underneath whatever it touches. Everything else can go either way round."),
+        full: "The order never changes: ".concat(c.order.map(function (k) {
+          return LAYER[k].n;
+        }).join(', then '), " (front to back).")
+      }[c.v];
+    },
+    fit: function fit(c, i) {
+      return D2(c, i, true);
+    },
+    miss: function miss(c, i) {
+      return D2(c, i, false);
+    }
+  });
+  var BANK = {
+    "LB": [["unles", "een", "focu", "ad", "s", 1], ["perio", "ry", "awar", "octor", "d", 1], ["aliv", "ntire", "awar", "vil", "e", 1], ["moder", "or", "joi", "ature", "n", 1], ["follo", "ave", "revie", "ant", "w", 1], ["bloc", "ick", "loc", "ey", "k", 1], ["ant", "tself", "sem", "nto", "i", 1], ["teac", "otel", "mout", "air", "h", 1], ["for", "useum", "clai", "anner", "m", 1], ["mysel", "ollow", "itsel", "ee", "f", 1], ["brie", "ifth", "gol", "actor", "f", 1], ["acces", "team", "focu", "evere", "s", 1], ["empir", "ffort", "updat", "nemy", "e", 1], ["wort", "idden", "beac", "orse", "h", 1], ["kne", "ater", "ho", "orth", "w", 1], ["heave", "ow", "desig", "orth", "n", 1], ["sout", "ot", "suc", "ard", "h", 1], ["ligh", "own", "bes", "hat", "t", 1], ["ca", "rint", "slee", "erson", "p", 1], ["us", "ver", "ris", "xcept", "e", 1], ["choic", "scape", "damag", "ntry", "e", 1], ["dirt", "oung", "energ", "ellow", "y", 1], ["sol", "oor", "aroun", "ouble", "d", 1], ["brie", "uel", "sel", "unny", "f", 1], ["secre", "rump", "affec", "here", "t", 1], ["tea", "emory", "who", "ethod", "m", 1], ["sa", "rote", "belo", "ithin", "w", 1], ["fun", "rop", "gol", "uty", "d", 1], ["minut", "xist", "sal", "ntire", "e", 1], ["squar", "ither", "min", "ver", "e", 1], ["hou", "eport", "mayo", "oom", "r", 1], ["son", "round", "gan", "race", "g", 1], ["phas", "xcept", "creat", "asy", "e", 1], ["pane", "ist", "lega", "augh", "l", 1], ["doub", "all", "wan", "alent", "t", 1], ["ocea", "ame", "take", "ovel", "n", 1], ["fla", "rade", "youn", "uest", "g", 1], ["sol", "ld", "ont", "ffice", "o", 1], ["blu", "nemy", "non", "qual", "e", 1], ["adul", "ook", "impac", "ask", "t", 1], ["ocea", "ature", "chai", "ative", "n", 1], ["imag", "ight", "middl", "xpect", "e", 1], ["touc", "and", "teac", "igh", "h", 1], ["cu", "oward", "paren", "rump", "t", 1], ["abl", "nemy", "squar", "vil", "e", 1], ["ro", "orry", "cre", "ere", "w", 1], ["thro", "ith", "windo", "hile", "w", 1], ["summe", "oll", "fou", "adio", "r", 1], ["gol", "unny", "itsel", "ish", "f", 1], ["tast", "njoy", "se", "nd", "e", 1], ["acros", "port", "clas", "hip", "s", 1], ["switc", "uge", "speec", "appen", "h", 1], ["islan", "eputy", "tren", "epth", "d", 1], ["quic", "ind", "tas", "nown", "k", 1], ["roo", "ree", "staf", "arm", "f", 1], ["vie", "alk", "fe", "heel", "w", 1], ["an", "epth", "fiel", "ollar", "d", 1], ["breat", "eat", "eart", "urt", "h", 1], ["chil", "ance", "en", "ebt", "d", 1], ["hal", "lat", "stuf", "igure", "f", 1], ["non", "asy", "sourc", "mpty", "e", 1], ["fou", "ule", "cance", "educe", "r", 1], ["gro", "ise", "flo", "eird", "w", 1], ["tw", "rigin", "studi", "ut", "o", 1], ["anywa", "et", "luck", "oung", "y", 1], ["thro", "ord", "la", "hom", "w", 1], ["lac", "nown", "jac", "now", "k", 1], ["civi", "ate", "nove", "ive", "l", 1], ["mysel", "inish", "proo", "ile", "f", 1], ["avoi", "ebut", "soun", "rop", "d", 1], ["sol", "own", "fin", "ry", "d", 1], ["foo", "ank", "talen", "ell", "t", 1], ["usua", "east", "norma", "ane", "l", 1], ["switc", "idden", "suc", "old", "h", 1], ["thei", "ole", "docto", "ice", "r", 1], ["clea", "ussia", "poo", "eform", "r", 1], ["plane", "rade", "go", "ruth", "t", 1], ["socia", "etter", "appea", "ord", "l", 1], ["affor", "ate", "afrai", "ance", "d", 1], ["foun", "rop", "wil", "one", "d", 1], ["sou", "abor", "ful", "ife", "l", 1], ["kno", "oman", "windo", "arm", "w", 1], ["her", "ld", "studi", "wn", "o", 1], ["trave", "ook", "signa", "and", "l", 1], ["revie", "heel", "follo", "ear", "w", 1], ["crisi", "ample", "plu", "tudio", "s", 1], ["fello", "ealth", "allo", "inner", "w", 1], ["ticke", "our", "mean", "arget", "t", 1], ["spiri", "rip", "eigh", "rade", "t", 1], ["sit", "xcuse", "offic", "state", "e", 1], ["ra", "hite", "belo", "ear", "w", 1], ["deman", "rama", "thir", "evice", "d", 1], ["hol", "xcuse", "natur", "njoy", "e", 1], ["pr", "ld", "to", "bject", "o", 1], ["touc", "onest", "muc", "ong", "h", 1], ["safet", "ard", "injur", "our", "y", 1], ["gre", "ide", "gro", "arm", "w", 1], ["chanc", "vil", "marin", "xcept", "e", 1], ["princ", "ntry", "abov", "ditor", "e", 1], ["studi", "ther", "als", "cean", "o", 1], ["threa", "iny", "fron", "oo", "t", 1], ["battl", "nough", "rol", "nsure", "e", 1], ["henr", "ear", "tr", "ou", "y", 1], ["hop", "ight", "plac", "lse", "e", 1], ["strik", "xact", "zon", "very", "e", 1], ["te", "ward", "dram", "fford", "a", 1], ["lengt", "igh", "ric", "it", "h", 1], ["usua", "awyer", "bow", "ady", "l", 1], ["lac", "ept", "mil", "eep", "k", 1], ["equa", "evel", "pane", "ow", "l", 1], ["stuf", "rom", "proo", "ell", "f", 1], ["itsel", "lat", "of", "arm", "f", 1], ["minut", "ven", "clos", "ntry", "e", 1], ["upse", "ook", "gif", "hey", "t", 1], ["chees", "mpty", "ros", "ra", "e", 1], ["clic", "nown", "lac", "ick", "k", 1], ["phot", "ther", "sol", "ut", "o", 1], ["ite", "any", "refor", "oon", "m", 1], ["trave", "aunch", "il", "atter", "l", 1], ["fron", "ip", "budge", "hat", "t", 1], ["fee", "eague", "wal", "ord", "l", 1], ["uniqu", "ver", "liv", "at", "e", 1], ["kno", "ould", "fello", "eapon", "w", 1], ["suc", "ow", "toug", "ole", "h", 1], ["luck", "ou", "sk", "oung", "y", 1], ["membe", "eason", "floo", "id", "r", 1], ["chie", "inish", "proo", "light", "f", 1], ["pur", "xcuse", "littl", "rror", "e", 1], ["la", "eird", "thro", "ould", "w", 1], ["fla", "erman", "do", "arden", "g", 1], ["vie", "ild", "lo", "ealth", "w", 1], ["thei", "ide", "uppe", "ow", "r", 1], ["switc", "ost", "pat", "onor", "h", 1], ["matc", "alf", "thoug", "eight", "h", 1], ["mediu", "ate", "war", "anage", "m", 1], ["nic", "ey", "boo", "ept", "k", 1], ["cod", "scape", "tast", "at", "e", 1], ["dres", "un", "unles", "tore", "s", 1], ["catc", "ave", "marc", "and", "h", 1], ["asid", "at", "orang", "ditor", "e", 1], ["legen", "evil", "chil", "uo", "d", 2], ["viru", "ir", "unles", "teel", "s", 2], ["strea", "ind", "stic", "en", "k", 2], ["ant", "diot", "tax", "mpact", "i", 2], ["sol", "rain", "avoi", "octor", "d", 2], ["clif", "ellow", "brie", "ourth", "f", 2], ["inser", "il", "li", "axi", "t", 2], ["wrigh", "hrone", "decen", "il", "t", 2], ["jan", "ntry", "wrot", "ighth", "e", 2], ["flo", "ealth", "fle", "aste", "w", 2], ["genev", "rrow", "banan", "round", "a", 2], ["ahea", "ental", "buil", "efend", "d", 2], ["of", "ear", "belie", "igure", "f", 2], ["guilt", "ou", "valle", "oga", "y", 2], ["facia", "ogic", "hote", "abel", "l", 2], ["detec", "he", "inves", "ank", "t", 2], ["di", "rince", "shi", "late", "p", 2], ["nic", "ick", "struc", "new", "k", 2], ["ethni", "hase", "tragi", "lever", "c", 2], ["jun", "eep", "cloc", "ey", "k", 2], ["viru", "tatic", "exces", "ole", "s", 2], ["stam", "ub", "chea", "uppy", "p", 2], ["tal", "over", "patro", "ock", "l", 2], ["ea", "eason", "hamme", "educe", "r", 2], ["brie", "loor", "relie", "allen", "f", 2], ["wate", "epair", "gea", "ocky", "r", 2], ["crac", "now", "tan", "een", "k", 2], ["final", "njoy", "dud", "scort", "e", 2], ["am", "ellow", "entit", "oga", "y", 2], ["sai", "ogic", "lega", "emon", "l", 2], ["swi", "arc", "crea", "ade", "m", 2], ["bir", "ecade", "hybri", "ata", "d", 2], ["treat", "outh", "equit", "oung", "y", 2], ["rapi", "esire", "floo", "ue", "d", 2], ["me", "ommy", "ballo", "hank", "t", 2], ["steve", "asty", "tee", "urse", "n", 2], ["belo", "rist", "ne", "heel", "w", 2], ["borro", "hen", "sno", "heat", "w", 2], ["impac", "oll", "sain", "ap", "t", 2], ["nea", "eady", "acto", "egret", "r", 2], ["refus", "arn", "cabl", "nemy", "e", 2], ["screa", "edium", "the", "arine", "m", 2], ["narro", "orry", "no", "rap", "w", 2], ["soi", "ack", "civi", "ie", "l", 2], ["ala", "ever", "perso", "urse", "n", 2], ["be", "otion", "cabi", "ature", "n", 2], ["dee", "urple", "trum", "ork", "p", 2], ["lemo", "ow", "know", "ative", "n", 2], ["cance", "augh", "too", "ittle", "l", 2], ["sem", "nvite", "tax", "nside", "i", 2], ["refor", "aria", "vacuu", "ild", "m", 2], ["poun", "ecent", "col", "ouble", "d", 2], ["zer", "utfit", "eg", "utput", "o", 2], ["shar", "now", "bric", "nock", "k", 2], ["sixt", "ug", "hig", "int", "h", 2], ["eri", "loud", "dis", "hef", "c", 2], ["shif", "rade", "pe", "humb", "t", 2], ["nic", "en", "pea", "nown", "k", 2], ["nav", "oung", "luxur", "outh", "y", 2], ["devic", "quity", "cap", "ngine", "e", 2], ["read", "our", "derb", "ield", "y", 2], ["lodg", "njoy", "quit", "go", "e", 2], ["carpe", "ext", "plo", "imber", "t", 2], ["gran", "utch", "sen", "iffer", "d", 2], ["patro", "ove", "rol", "isten", "l", 2], ["gro", "idth", "slo", "rong", "w", 2], ["stor", "ayor", "ca", "onth", "m", 2], ["boot", "appen", "enoug", "eck", "h", 2], ["nint", "ack", "touc", "ost", "h", 2], ["chie", "amous", "brie", "ool", "f", 2], ["grie", "ile", "brie", "elt", "f", 2], ["ad", "uo", "affor", "ot", "d", 2], ["avoi", "ream", "boar", "addy", "d", 2], ["soun", "oll", "an", "utch", "d", 2], ["nec", "ind", "buc", "nife", "k", 2], ["struc", "now", "shoo", "idney", "k", 2], ["banan", "pple", "dram", "gency", "a", 2], ["reig", "avy", "ear", "ot", "n", 2], ["clini", "hosen", "musi", "ause", "c", 2], ["catc", "elmet", "inc", "arm", "h", 2], ["broa", "ual", "bra", "ouble", "d", 2], ["di", "rade", "bu", "roup", "g", 2], ["wir", "dit", "stabl", "xpert", "e", 2], ["sli", "owder", "ho", "eople", "p", 2], ["arc", "op", "toug", "igh", "h", 2], ["burn", "eeth", "apar", "own", "t", 2], ["benc", "ad", "branc", "ong", "h", 2], ["sk", "diot", "tax", "con", "i", 2], ["bough", "rade", "debu", "ackle", "t", 2], ["wak", "ar", "middl", "arth", "e", 2], ["crue", "eague", "devi", "esson", "l", 2], ["ant", "nform", "sk", "gnore", "i", 2], ["screa", "enu", "victi", "ake", "m", 2], ["prefe", "oll", "indoo", "uth", "r", 2], ["burs", "ire", "trea", "rue", "t", 2], ["can", "emple", "rejec", "oilet", "t", 2], ["yout", "ad", "dis", "ost", "h", 2], ["sk", "nter", "ant", "dea", "i", 2], ["tragi", "hill", "civi", "hest", "c", 2], ["tax", "ce", "sk", "njury", "i", 2], ["stud", "outh", "harr", "oga", "y", 2], ["clif", "an", "mysel", "ool", "f", 2], ["alar", "ile", "for", "ovie", "m", 2], ["hu", "olf", "amon", "ospel", "g", 2], ["potat", "ught", "ech", "ffice", "o", 2], ["wal", "een", "hoo", "now", "k", 2], ["wrot", "ffort", "garag", "thnic", "e", 2], ["dec", "eep", "pea", "idney", "k", 2], ["eri", "age", "magi", "heap", "c", 2], ["swis", "tuff", "bles", "mith", "s", 2], ["museu", "arch", "ter", "ere", "m", 2], ["poin", "rial", "elec", "ell", "t", 2], ["borro", "rong", "follo", "hile", "w", 2], ["anima", "emon", "dua", "imit", "l", 2], ["cod", "nsure", "ti", "ntity", "e", 2], ["nint", "orror", "sout", "igh", "h", 2], ["lon", "ut", "di", "uilt", "g", 2], ["permi", "hough", "expor", "hy", "t", 2], ["appea", "esume", "tou", "ole", "r", 2], ["to", "nable", "wors", "lse", "e", 2], ["escor", "rue", "cas", "alk", "t", 2], ["shel", "ruit", "gol", "lat", "f", 2], ["doze", "oon", "rui", "arrow", "n", 2], ["acces", "oup", "glas", "taff", "s", 2], ["mar", "heck", "ethni", "lever", "c", 2], ["censu", "alad", "famou", "hake", "s", 2], ["sem", "sland", "sk", "tself", "i", 2], ["gras", "ixth", "dres", "tudio", "s", 2], ["defea", "hin", "expec", "erry", "t", 2], ["tabl", "njoy", "behav", "xist", "e", 2], ["ri", "onate", "soli", "ot", "d", 2], ["pane", "egacy", "awfu", "augh", "l", 2], ["itsel", "ear", "clif", "ilm", "f", 2], ["dir", "ear", "wha", "hey", "t", 2], ["for", "ip", "stoo", "esire", "d", 2], ["riva", "isten", "idea", "ast", "l", 2], ["rhyth", "orris", "foru", "agic", "m", 2], ["motio", "est", "canno", "ation", "n", 2], ["tenni", "top", "focu", "ong", "s", 2], ["epi", "atch", "logi", "hest", "c", 2], ["ram", "arish", "gras", "ledge", "p", 3], ["flo", "eave", "yello", "eary", "w", 3], ["thirt", "acht", "worr", "oga", "y", 3], ["insid", "xodus", "nich", "nzyme", "e", 3], ["cho", "uppy", "bisho", "eak", "p", 3], ["slic", "not", "bac", "ind", "k", 3], ["mosai", "urse", "dis", "opper", "c", 3], ["censu", "tudy", "acros", "pike", "s", 3], ["musi", "an", "si", "ommit", "c", 3], ["ster", "ana", "happe", "earby", "n", 3], ["tr", "diot", "ant", "nvite", "i", 3], ["sof", "llow", "mari", "ffect", "a", 3], ["bluf", "reak", "brie", "ierce", "f", 3], ["ga", "oal", "ra", "enius", "g", 3], ["genev", "ngel", "le", "ny", "a", 3], ["pum", "anda", "kee", "laza", "p", 3], ["shin", "acht", "alle", "oung", "y", 3], ["juic", "nvy", "fals", "ra", "e", 3], ["le", "arlic", "tan", "ypsy", "g", 3], ["plan", "ongue", "fis", "axi", "t", 3], ["safet", "our", "dais", "et", "y", 3], ["twi", "inety", "swor", "oon", "n", 3], ["liquo", "egain", "tempe", "ace", "r", 3], ["sk", "nsect", "sem", "dea", "i", 3], ["fabri", "hoke", "garli", "ave", "c", 3], ["san", "ound", "famou", "alary", "s", 3], ["wip", "ighty", "slav", "mblem", "e", 3], ["fungu", "ensor", "famou", "ystem", "s", 3], ["lav", "bide", "sag", "nger", "a", 3], ["fough", "hese", "trou", "hrill", "t", 3], ["wor", "vent", "pip", "ldest", "e", 3], ["nea", "age", "hitte", "eady", "r", 3], ["dance", "evolt", "othe", "eel", "r", 3], ["canno", "ew", "wove", "on", "n", 3], ["topi", "lick", "zin", "orn", "c", 3], ["bing", "pera", "casin", "racle", "o", 3], ["meado", "hisky", "do", "ithin", "w", 3], ["nexu", "erver", "acros", "ung", "s", 3], ["picni", "opper", "musi", "ent", "c", 3], ["weave", "ansom", "dono", "ub", "r", 3], ["luxur", "outh", "wear", "ield", "y", 3], ["sk", "mmune", "tr", "nflux", "i", 3], ["mai", "ack", "annua", "aurel", "l", 3], ["roo", "ove", "di", "irror", "m", 3], ["staf", "ur", "ree", "orgot", "f", 3], ["lun", "arlic", "plu", "rip", "g", 3], ["memoi", "otary", "moto", "evolt", "r", 3], ["fli", "atty", "dro", "oint", "p", 3], ["ant", "vy", "tr", "deal", "i", 3], ["hollo", "ere", "wido", "hose", "w", 3], ["mout", "otel", "watc", "ustle", "h", 3], ["suga", "esin", "colo", "ead", "r", 3], ["flavo", "est", "litte", "andom", "r", 3], ["fort", "azel", "witc", "ector", "h", 3], ["cosmo", "ole", "crisi", "awyer", "s", 3], ["coac", "eroic", "oat", "ill", "h", 3], ["bum", "rompt", "bisho", "art", "p", 3], ["fli", "rize", "si", "iece", "p", 3], ["smac", "ick", "hac", "aiser", "k", 3], ["may", "cross", "gamm", "rea", "a", 3], ["shee", "arade", "swam", "oop", "p", 3], ["ta", "ndex", "ant", "nflux", "i", 3], ["exoti", "lient", "basi", "itrus", "c", 3], ["ow", "uck", "exce", "itter", "l", 3], ["dom", "ntity", "barg", "xcel", "e", 3], ["batc", "itter", "thig", "ybrid", "h", 3], ["car", "hrone", "kep", "heft", "t", 3], ["spor", "ub", "affec", "hrown", "t", 3], ["treat", "oung", "creep", "arn", "y", 3], ["swis", "hout", "san", "eat", "s", 3], ["rela", "arn", "toda", "our", "y", 3], ["choru", "oy", "caucu", "pike", "s", 3], ["flui", "eity", "min", "ollar", "d", 3], ["tacti", "offin", "heroi", "owboy", "c", 3], ["sk", "nk", "ta", "mage", "i", 3], ["wal", "ethal", "rol", "eft", "l", 3], ["tax", "ntern", "tr", "dea", "i", 3], ["hac", "id", "buc", "irk", "k", 3], ["membe", "hino", "banne", "otten", "r", 3], ["yiel", "ecent", "co", "osage", "d", 3], ["dan", "room", "yan", "alaxy", "g", 3], ["donn", "ccent", "viol", "lbeit", "a", 3], ["jo", "ellow", "slopp", "arn", "y", 3], ["yan", "overn", "gan", "raph", "g", 3], ["sneak", "ard", "jerse", "ang", "y", 3], ["rabb", "mmune", "ant", "nduce", "i", 3], ["dram", "lt", "yog", "lpine", "a", 3], ["sa", "hisky", "thro", "ent", "w", 3], ["bon", "rake", "clou", "isk", "d", 3], ["thesi", "tone", "atla", "ung", "s", 3], ["char", "ack", "strea", "etal", "m", 3], ["mosai", "reep", "zin", "uff", "c", 3], ["legac", "ummy", "fault", "ield", "y", 3], ["chil", "nsect", "ant", "ntern", "i", 3], ["stif", "orth", "proo", "ade", "f", 3], ["psal", "oth", "vacuu", "ike", "m", 3], ["shrin", "now", "quic", "ite", "k", 3], ["na", "usic", "ato", "ayor", "m", 3], ["chil", "ndex", "tax", "vory", "i", 3], ["mormo", "ose", "bo", "otice", "n", 3], ["bat", "awk", "ditc", "ereby", "h", 3], ["chil", "nvite", "tax", "nfant", "i", 3], ["inlan", "amp", "remin", "irect", "d", 3], ["burn", "ri", "robus", "hese", "t", 3], ["eage", "eckon", "mento", "ate", "r", 3], ["mon", "xygen", "tri", "rigin", "o", 3], ["choru", "hock", "reces", "trip", "s", 3], ["censu", "late", "exodu", "eek", "s", 3], ["spli", "orch", "fros", "actic", "t", 3], ["tu", "uilt", "her", "anana", "b", 3], ["clini", "runch", "exoti", "argo", "c", 3], ["nort", "ate", "torc", "elm", "h", 3], ["unlik", "lf", "salut", "ntire", "e", 3], ["cra", "lame", "scru", "east", "b", 3], ["subur", "ush", "ri", "right", "b", 3], ["real", "are", "far", "yth", "m", 3], ["pro", "ardon", "pum", "ac", "p", 3], ["zo", "racle", "ott", "ven", "o", 3], ["heat", "ead", "switc", "it", "h", 3], ["sem", "sland", "rabb", "nland", "i", 3], ["bluf", "orbid", "wol", "ifty", "f", 3], ["voca", "ack", "spoi", "eave", "l", 3], ["swor", "efeat", "co", "eaf", "d", 3], ["macr", "pera", "audi", "xide", "o", 3], ["bronz", "xempt", "damag", "merge", "e", 3], ["whee", "augh", "dol", "evy", "l", 3], ["tacti", "ue", "topi", "heeky", "c", 3], ["spea", "ouge", "beave", "acial", "r", 3], ["kic", "nock", "des", "not", "k", 3], ["mil", "isten", "bowe", "ean", "l", 3], ["das", "ung", "mes", "old", "h", 3], ["canto", "avy", "salmo", "ana", "n", 3], ["deni", "elody", "bea", "obile", "m", 3], ["gre", "arden", "follo", "isdom", "w", 3], ["puf", "eel", "che", "iat", "f", 3], ["to", "rbit", "brav", "ccur", "o", 3], ["sourc", "ve", "flar", "ra", "e", 3]],
+    "C": [["time", "table", "lake", "map", "mop", "pull", 2, 0], ["time", "table", "rain", "pin", "shoe", "lid", 2, 0], ["no", "vice", "egg", "desk", "ice", "owl", 3, 1], ["no", "vice", "hen", "pot", "map", "cart", 3, 1], ["inter", "face", "game", "park", "king", "jog", 2, 0], ["inter", "face", "melt", "bush", "star", "rock", 2, 0], ["up", "town", "fan", "boat", "fig", "cart", 2, 0], ["up", "town", "warm", "cave", "top", "lamp", 2, 0], ["to", "ugh", "swim", "map", "pin", "hug", 3, 1], ["to", "ugh", "plum", "lily", "eye", "foot", 3, 1], ["in", "jury", "tap", "kite", "pink", "tall", 3, 1], ["in", "jury", "roof", "milk", "loud", "cook", 3, 1], ["day", "light", "deer", "box", "song", "arm", 2, 0], ["day", "light", "nut", "dark", "duck", "coat", 2, 0], ["up", "right", "wind", "duck", "leaf", "bush", 2, 0], ["up", "right", "farm", "road", "blue", "gum", 2, 0], ["out", "reach", "tap", "pink", "rice", "lion", 2, 0], ["out", "reach", "loud", "ink", "cup", "sip", 2, 0], ["any", "body", "arm", "roof", "shoe", "face", 3, 1], ["any", "body", "song", "net", "hold", "top", 3, 1], ["net", "work", "tall", "slow", "gum", "bus", 1, 0], ["net", "work", "dog", "game", "lamp", "bus", 1, 0], ["out", "come", "seed", "fold", "hat", "jam", 1, 0], ["out", "come", "cave", "net", "nut", "hug", 1, 0], ["can", "non", "grey", "sand", "gum", "jam", 3, 1], ["can", "non", "page", "foot", "cook", "bush", 3, 1], ["mar", "tin", "soft", "pond", "ear", "tree", 2, 0], ["mar", "tin", "wall", "ear", "pot", "town", 2, 0], ["broke", "rage", "mop", "bear", "wall", "sip", 3, 1], ["broke", "rage", "cold", "kit", "lake", "hair", 3, 1], ["for", "ward", "swim", "hold", "sock", "road", 3, 1], ["for", "ward", "boot", "sand", "fig", "nose", 3, 1], ["over", "due", "pen", "gum", "boat", "jog", 2, 0], ["over", "due", "net", "lion", "ice", "wig", 2, 0], ["for", "give", "box", "nest", "grey", "corn", 1, 0], ["for", "give", "ring", "cave", "box", "warm", 1, 0], ["hand", "some", "milk", "sun", "grey", "shoe", 3, 1], ["hand", "some", "box", "shoe", "farm", "key", 3, 1], ["ball", "room", "town", "sand", "jam", "boot", 2, 0], ["ball", "room", "warm", "open", "tub", "hug", 2, 0], ["in", "correct", "rose", "map", "pull", "yak", 2, 0], ["in", "correct", "nose", "foot", "soft", "bee", 2, 0], ["in", "security", "game", "gold", "rod", "sip", 3, 1], ["in", "security", "lake", "tub", "hair", "ball", 3, 1], ["don", "key", "ink", "hair", "hill", "thin", 3, 1], ["don", "key", "hair", "wind", "nose", "pig", 3, 1], ["ash", "ore", "book", "kite", "deer", "wolf", 3, 1], ["ash", "ore", "gum", "key", "goat", "nut", 3, 1], ["over", "weight", "sing", "barn", "mint", "moon", 2, 0], ["over", "weight", "wolf", "sock", "gold", "nose", 2, 0], ["black", "mail", "lion", "cook", "boot", "leaf", 2, 0], ["black", "mail", "melt", "owl", "web", "fast", 2, 0], ["do", "ugh", "grey", "corn", "lid", "rose", 3, 1], ["do", "ugh", "hen", "rug", "plum", "sing", 3, 1], ["up", "set", "plum", "hair", "cow", "rug", 1, 0], ["up", "set", "face", "net", "ring", "ink", 1, 0], ["some", "where", "hill", "dog", "jam", "hug", 1, 0], ["some", "where", "nose", "seed", "desk", "kit", 1, 0], ["green", "house", "hug", "kite", "pond", "seed", 2, 0], ["green", "house", "park", "tail", "goat", "dark", 2, 0], ["over", "lap", "rod", "desk", "push", "fan", 2, 0], ["over", "lap", "hair", "tree", "goat", "rain", 2, 0], ["up", "stream", "sip", "key", "jam", "wolf", 2, 0], ["up", "stream", "lake", "ink", "mint", "lion", 2, 0], ["be", "side", "song", "bus", "park", "cat", 1, 0], ["be", "side", "coat", "wing", "tree", "grey", 1, 0], ["flag", "ship", "open", "kite", "barn", "wind", 2, 0], ["flag", "ship", "face", "desk", "bush", "duck", 2, 0], ["moon", "light", "ship", "lily", "cook", "blue", 2, 0], ["moon", "light", "grey", "song", "pear", "tree", 2, 0], ["down", "ward", "sip", "pin", "shop", "swim", 3, 1], ["down", "ward", "leaf", "song", "shut", "gold", 3, 1], ["lab", "our", "shoe", "tail", "web", "sing", 3, 1], ["lab", "our", "leg", "coat", "book", "farm", 3, 1], ["he", "art", "barn", "roof", "ring", "toe", 3, 1], ["he", "art", "sing", "leg", "book", "farm", 3, 1], ["do", "nor", "door", "rice", "top", "tall", 3, 1], ["do", "nor", "lamp", "wolf", "top", "pig", 3, 1], ["sun", "set", "soft", "pin", "foot", "nest", 1, 0], ["sun", "set", "bee", "rain", "shoe", "van", 1, 0], ["heal", "thy", "bird", "cup", "fan", "red", 3, 1], ["heal", "thy", "park", "dark", "yak", "ice", 3, 1], ["in", "form", "cart", "sock", "soft", "cook", 1, 0], ["in", "form", "nut", "park", "rug", "sing", 1, 0], ["down", "right", "corn", "wolf", "box", "rose", 2, 0], ["down", "right", "pin", "boot", "rod", "pear", 2, 0], ["one", "self", "shut", "king", "rod", "cart", 2, 0], ["one", "self", "moss", "fan", "lake", "bat", 2, 0], ["pat", "riot", "bear", "moss", "fast", "boot", 3, 1], ["pat", "riot", "boot", "leg", "desk", "red", 3, 1], ["sum", "mary", "moon", "bat", "nut", "sand", 3, 1], ["sum", "mary", "park", "lamp", "fig", "boot", 3, 1], ["side", "line", "shoe", "toe", "cake", "wall", 2, 0], ["side", "line", "rug", "yak", "nest", "game", 2, 0], ["with", "stand", "cave", "snow", "pot", "desk", 2, 0], ["with", "stand", "ice", "desk", "hug", "shut", 2, 0], ["be", "low", "lake", "boat", "soup", "milk", 1, 0], ["be", "low", "song", "tall", "face", "door", 1, 0], ["in", "sight", "roof", "cook", "sand", "seed", 1, 0], ["in", "sight", "foot", "melt", "bell", "sip", 1, 0], ["cup", "board", "face", "moss", "loud", "town", 3, 1], ["cup", "board", "face", "cake", "gum", "bus", 3, 1], ["for", "ever", "goat", "lion", "melt", "corn", 1, 0], ["for", "ever", "wall", "rain", "ring", "ball", 1, 0], ["rose", "mary", "hair", "key", "thin", "dog", 2, 0], ["rose", "mary", "boat", "hat", "dark", "rug", 2, 0], ["in", "valid", "rose", "star", "ice", "milk", 3, 1], ["in", "valid", "wind", "moss", "gum", "slow", 3, 1], ["fellow", "ship", "roof", "toe", "ring", "red", 2, 0], ["fellow", "ship", "net", "slow", "sand", "tub", 2, 0], ["horse", "back", "shut", "milk", "grey", "ball", 2, 0], ["horse", "back", "soft", "grey", "loud", "ink", 2, 0], ["strong", "hold", "nose", "face", "van", "hill", 2, 0], ["strong", "hold", "sand", "ant", "rose", "rug", 2, 0], ["note", "worthy", "rod", "king", "cook", "rug", 2, 0], ["note", "worthy", "tail", "plum", "egg", "bell", 2, 0], ["any", "one", "fish", "hen", "box", "desk", 1, 0], ["any", "one", "owl", "cup", "grey", "log", 1, 0], ["sea", "side", "van", "rain", "sock", "sun", 2, 0], ["sea", "side", "nose", "sand", "goat", "cold", 2, 0], ["in", "ward", "cold", "page", "loud", "moon", 3, 1], ["in", "ward", "wing", "cat", "lamp", "thin", 3, 1], ["in", "accurate", "zip", "kit", "kite", "hug", 2, 0], ["in", "accurate", "hair", "ship", "sip", "book", 2, 0], ["do", "nation", "pink", "bear", "loud", "toe", 3, 1], ["do", "nation", "rug", "gold", "log", "fast", 3, 1], ["hall", "mark", "box", "bear", "owl", "mud", 3, 1], ["hall", "mark", "nest", "duck", "shoe", "king", 3, 1], ["as", "pen", "page", "top", "rock", "cake", 3, 1], ["as", "pen", "seed", "door", "kick", "van", 3, 1], ["in", "visible", "snow", "jam", "cave", "bus", 2, 0], ["in", "visible", "bee", "toe", "bus", "blue", 2, 0], ["your", "self", "hand", "red", "bush", "hair", 1, 0], ["your", "self", "net", "sun", "nose", "web", 1, 0], ["priest", "hood", "star", "wing", "map", "fox", 2, 0], ["priest", "hood", "jog", "gold", "mint", "goat", 2, 0], ["back", "ward", "gum", "ball", "song", "lion", 3, 1], ["back", "ward", "snow", "game", "mop", "ink", 3, 1], ["am", "end", "wig", "jump", "rice", "frog", 3, 1], ["am", "end", "wall", "jam", "ant", "yak", 3, 1], ["man", "kind", "king", "lamp", "dark", "pig", 2, 0], ["man", "kind", "rug", "seed", "kit", "wolf", 2, 0], ["can", "not", "rice", "pull", "shoe", "push", 3, 1], ["can", "not", "egg", "map", "cake", "boot", 3, 1], ["am", "bush", "swim", "shop", "game", "bell", 2, 0], ["am", "bush", "soup", "wall", "cold", "page", 2, 0], ["in", "equality", "hand", "wolf", "web", "nut", 2, 0], ["in", "equality", "arm", "soft", "toe", "slow", 2, 0], ["out", "line", "egg", "duck", "grey", "pen", 2, 0], ["out", "line", "fox", "sing", "coat", "gold", 2, 0], ["play", "ground", "grey", "moss", "map", "face", 2, 0], ["play", "ground", "grey", "tap", "swim", "pond", 2, 0], ["disc", "lose", "web", "arm", "lamb", "thin", 3, 1], ["disc", "lose", "goat", "rice", "fan", "desk", 3, 1], ["in", "side", "lion", "soup", "jump", "owl", 1, 0], ["in", "side", "toe", "sing", "tall", "cup", 1, 0], ["six", "teen", "jump", "fox", "cat", "map", 2, 0], ["six", "teen", "king", "hen", "net", "kite", 2, 0], ["non", "stop", "nose", "sing", "cook", "bear", 2, 0], ["non", "stop", "rose", "cart", "ball", "bird", 2, 0], ["off", "end", "barn", "tree", "warm", "pear", 3, 1], ["off", "end", "box", "swim", "book", "cart", 3, 1], ["member", "ship", "rug", "desk", "owl", "cup", 1, 0], ["member", "ship", "jog", "wolf", "egg", "wind", 1, 0], ["down", "hill", "bed", "bee", "ant", "ice", 2, 0], ["down", "hill", "king", "park", "ink", "pen", 2, 0], ["pine", "apple", "farm", "rod", "moon", "jam", 2, 0], ["pine", "apple", "mop", "fast", "slow", "foot", 2, 0], ["note", "book", "barn", "slow", "mop", "melt", 2, 0], ["note", "book", "sun", "duck", "cat", "melt", 2, 0], ["on", "set", "bee", "nut", "soft", "pen", 2, 0], ["on", "set", "farm", "leg", "ship", "sand", 2, 0], ["under", "stood", "leaf", "owl", "rod", "moss", 1, 0], ["under", "stood", "hen", "bee", "snow", "kit", 1, 0], ["at", "tire", "desk", "hair", "barn", "rose", 3, 1], ["at", "tire", "bear", "zip", "dog", "tub", 3, 1], ["cap", "ability", "soft", "cart", "rose", "wing", 3, 1], ["cap", "ability", "zip", "sip", "boat", "lion", 3, 1], ["trade", "mark", "rose", "top", "lamb", "cat", 2, 0], ["trade", "mark", "park", "bean", "wing", "map", 2, 0], ["thou", "sand", "lamb", "slow", "hair", "town", 3, 1], ["thou", "sand", "van", "box", "star", "bird", 3, 1], ["be", "have", "jump", "wind", "fig", "cat", 3, 1], ["be", "have", "slow", "frog", "soft", "desk", 3, 1], ["like", "wise", "thin", "bus", "ball", "tall", 1, 0], ["like", "wise", "nut", "lake", "bat", "key", 1, 0], ["day", "time", "toe", "shut", "cup", "ear", 2, 0], ["day", "time", "cow", "tap", "coat", "lamb", 2, 0], ["home", "work", "pig", "pen", "zip", "jump", 1, 0], ["home", "work", "drum", "king", "cold", "frog", 1, 0], ["auto", "graph", "key", "barn", "loud", "hand", 3, 1], ["auto", "graph", "van", "push", "seed", "rod", 3, 1], ["green", "wood", "leg", "shoe", "dark", "sip", 2, 0], ["green", "wood", "boot", "leaf", "pond", "swim", 2, 0], ["cat", "fish", "map", "lid", "deer", "rug", 2, 0], ["cat", "fish", "desk", "barn", "drum", "moon", 2, 0], ["flash", "light", "bus", "net", "tub", "sun", 2, 0], ["flash", "light", "map", "shut", "hill", "road", 2, 0], ["over", "board", "bee", "boat", "wall", "star", 2, 0], ["over", "board", "lamb", "barn", "rice", "gold", 2, 0], ["in", "land", "mint", "barn", "pig", "tree", 2, 0], ["in", "land", "pond", "fan", "game", "red", 2, 0], ["bet", "ray", "star", "pin", "rose", "cave", 3, 1], ["bet", "ray", "cold", "pond", "sand", "barn", 3, 1], ["every", "one", "bear", "hold", "web", "dark", 1, 0], ["every", "one", "mop", "hill", "pot", "town", 1, 0], ["play", "wright", "wall", "cup", "wing", "rice", 2, 0], ["play", "wright", "net", "moss", "lily", "eye", 2, 0], ["in", "tent", "frog", "bed", "wolf", "pen", 2, 0], ["in", "tent", "sip", "moss", "cow", "tree", 2, 0], ["court", "house", "toe", "lid", "seed", "cat", 2, 0], ["court", "house", "plum", "owl", "song", "pin", 2, 0], ["rail", "road", "lamb", "kit", "hill", "hat", 2, 0], ["rail", "road", "hand", "tall", "rain", "cup", 2, 0], ["witch", "craft", "cow", "goat", "pot", "kick", 2, 0], ["witch", "craft", "push", "blue", "cave", "tap", 2, 0], ["door", "way", "shop", "rose", "lake", "bus", 2, 0], ["door", "way", "pin", "blue", "bed", "rug", 2, 0], ["bill", "board", "swim", "bird", "snow", "open", 2, 0], ["bill", "board", "slow", "face", "ink", "mint", 2, 0], ["over", "sight", "ship", "ink", "tap", "tall", 2, 0], ["over", "sight", "bat", "cart", "bus", "log", 2, 0], ["horse", "power", "rug", "gold", "ice", "grey", 2, 0], ["horse", "power", "tap", "nose", "jump", "nut", 2, 0], ["up", "hold", "cook", "slow", "ant", "owl", 2, 0], ["up", "hold", "barn", "gold", "leaf", "desk", 2, 0], ["in", "complete", "wolf", "face", "fox", "soup", 2, 0], ["in", "complete", "dog", "rod", "drum", "cook", 2, 0], ["mid", "way", "kick", "book", "barn", "gum", 2, 0], ["mid", "way", "pear", "wing", "bear", "fold", 2, 0], ["home", "made", "owl", "sock", "wind", "bus", 2, 0], ["home", "made", "blue", "frog", "zip", "cat", 2, 0], ["farm", "house", "cave", "shop", "foot", "ice", 2, 0], ["farm", "house", "boot", "map", "ink", "wind", 2, 0], ["who", "ever", "coat", "bush", "ship", "grey", 1, 0], ["who", "ever", "rock", "park", "desk", "slow", 1, 0], ["side", "walk", "bean", "soup", "melt", "dark", 2, 0], ["side", "walk", "moss", "pot", "rain", "roof", 2, 0], ["round", "about", "kit", "log", "grey", "page", 2, 0], ["round", "about", "bear", "nest", "ant", "cup", 2, 0], ["some", "how", "fish", "boat", "arm", "sand", 1, 0], ["some", "how", "wolf", "web", "shut", "cow", 1, 0], ["out", "rage", "leaf", "red", "drum", "warm", 2, 0], ["out", "rage", "bus", "cook", "song", "desk", 2, 0], ["up", "hill", "bird", "rug", "hen", "thin", 2, 0], ["up", "hill", "cat", "kit", "hat", "park", 2, 0], ["kick", "off", "top", "hug", "bell", "pen", 2, 0], ["kick", "off", "arm", "lid", "dog", "wing", 2, 0], ["tooth", "brush", "game", "face", "wall", "ship", 2, 0], ["tooth", "brush", "tall", "hug", "gum", "frog", 2, 0], ["under", "wood", "map", "wig", "pig", "jam", 2, 0], ["under", "wood", "tree", "nut", "moon", "door", 2, 0], ["par", "amount", "rod", "moss", "jump", "hat", 3, 1], ["par", "amount", "bell", "cold", "eye", "box", 3, 1], ["turn", "out", "box", "cold", "ring", "fan", 2, 0], ["turn", "out", "pull", "moon", "gum", "cow", 2, 0], ["spot", "light", "swim", "push", "rose", "tree", 2, 0], ["spot", "light", "net", "pot", "owl", "sock", 2, 0], ["whole", "sale", "roof", "fan", "pink", "nose", 2, 0], ["whole", "sale", "fig", "foot", "seed", "pear", 2, 0], ["look", "out", "foot", "ball", "eye", "kite", 2, 0], ["look", "out", "sock", "tall", "warm", "red", 2, 0], ["no", "table", "bush", "road", "star", "mint", 3, 1], ["no", "table", "top", "lake", "sand", "ink", 3, 1], ["key", "stone", "ring", "hill", "dog", "warm", 2, 0], ["key", "stone", "pink", "corn", "pin", "moss", 2, 0], ["in", "justice", "rock", "kit", "web", "cake", 2, 0], ["in", "justice", "shop", "barn", "zip", "game", 2, 0], ["van", "guard", "hen", "hand", "warm", "goat", 2, 0], ["van", "guard", "gum", "sand", "fox", "pear", 2, 0], ["cow", "boy", "lion", "desk", "sip", "face", 2, 0], ["cow", "boy", "jump", "nose", "pin", "nut", 2, 0], ["in", "sure", "thin", "arm", "tub", "dog", 2, 0], ["in", "sure", "rice", "hold", "top", "fox", 2, 0], ["forgot", "ten", "top", "pin", "bear", "fast", 3, 1], ["forgot", "ten", "tail", "nut", "top", "farm", 3, 1], ["run", "way", "bean", "lamb", "face", "jam", 2, 0], ["run", "way", "swim", "lamb", "deer", "wing", 2, 0], ["before", "hand", "door", "soup", "nut", "milk", 2, 0], ["before", "hand", "fox", "lamb", "leaf", "melt", 2, 0], ["par", "don", "pot", "snow", "lake", "gum", 3, 1], ["par", "don", "rug", "game", "wing", "nut", 3, 1], ["copy", "right", "leaf", "desk", "plum", "face", 1, 0], ["copy", "right", "box", "push", "kick", "pull", 1, 0], ["to", "ward", "tub", "rice", "web", "hug", 2, 0], ["to", "ward", "jog", "desk", "coat", "cart", 2, 0], ["in", "door", "face", "net", "red", "coat", 1, 0], ["in", "door", "pin", "tub", "fan", "hair", 1, 0], ["over", "view", "shut", "cow", "frog", "key", 1, 0], ["over", "view", "tap", "red", "tree", "open", 1, 0], ["air", "plane", "bat", "king", "fold", "rod", 2, 0], ["air", "plane", "fast", "ant", "road", "tap", 2, 0], ["bar", "rage", "ring", "nut", "rug", "shoe", 3, 1], ["bar", "rage", "lake", "eye", "lily", "pig", 3, 1], ["sea", "son", "hug", "sun", "toe", "hill", 3, 1], ["sea", "son", "web", "lion", "arm", "bush", 3, 1], ["out", "break", "gold", "page", "corn", "zip", 2, 0], ["out", "break", "bat", "face", "cat", "ball", 2, 0], ["bud", "get", "thin", "cold", "yak", "gold", 3, 1], ["bud", "get", "wind", "pond", "fig", "ink", 3, 1], ["down", "stream", "rock", "plum", "lamp", "lid", 2, 0], ["down", "stream", "book", "sun", "dark", "pull", 2, 0], ["what", "ever", "kick", "rod", "warm", "melt", 1, 0], ["what", "ever", "top", "fox", "game", "wind", 1, 0], ["be", "come", "rock", "park", "cat", "sun", 3, 1], ["be", "come", "soft", "sip", "hill", "bush", 3, 1], ["in", "adequate", "ice", "hen", "bus", "lily", 2, 0], ["in", "adequate", "game", "soup", "pot", "hair", 2, 0], ["as", "sure", "sand", "push", "arm", "rice", 3, 1], ["as", "sure", "ink", "star", "grey", "rod", 3, 1], ["past", "oral", "ant", "owl", "bus", "wind", 3, 1], ["past", "oral", "cave", "lion", "key", "thin", 3, 1], ["or", "deal", "nose", "soup", "jam", "melt", 2, 0], ["or", "deal", "cup", "mud", "arm", "kick", 2, 0], ["out", "patient", "rice", "ear", "boat", "lamb", 2, 0], ["out", "patient", "pig", "sip", "boot", "jam", 2, 0], ["over", "dose", "wall", "ship", "fox", "farm", 2, 0], ["over", "dose", "milk", "fig", "mint", "lamb", 2, 0], ["is", "land", "sing", "hat", "cold", "corn", 3, 1], ["is", "land", "rose", "seed", "barn", "hand", 3, 1], ["bull", "dog", "pink", "gum", "rice", "lily", 2, 0], ["bull", "dog", "box", "pond", "pot", "key", 2, 0], ["seven", "teen", "log", "pin", "rod", "jump", 2, 0], ["seven", "teen", "wing", "tub", "pull", "key", 2, 0], ["for", "tune", "cow", "pot", "hold", "yak", 3, 1], ["for", "tune", "mop", "rug", "sun", "nose", 3, 1], ["free", "man", "ant", "arm", "hat", "desk", 3, 1], ["free", "man", "tall", "pin", "lamb", "boat", 3, 1], ["motor", "cycle", "plum", "wolf", "egg", "bush", 1, 0], ["motor", "cycle", "lion", "hen", "sock", "top", 1, 0], ["chest", "nut", "bus", "hill", "tail", "kite", 2, 0], ["chest", "nut", "cave", "ear", "red", "park", 2, 0], ["new", "ton", "soup", "zip", "fish", "sun", 2, 0], ["new", "ton", "swim", "drum", "web", "key", 2, 0], ["out", "look", "web", "rice", "rock", "wolf", 1, 0], ["out", "look", "toe", "cold", "boot", "drum", 1, 0], ["kit", "ten", "bed", "roof", "sun", "fox", 3, 1], ["kit", "ten", "nest", "wing", "page", "hold", 3, 1], ["out", "right", "sip", "arm", "goat", "barn", 2, 0], ["out", "right", "farm", "kite", "hug", "hill", 2, 0], ["broad", "way", "bat", "ring", "mud", "dog", 1, 0], ["broad", "way", "melt", "soup", "key", "frog", 1, 0], ["touch", "down", "web", "drum", "rock", "door", 2, 0], ["touch", "down", "hug", "desk", "tree", "ink", 2, 0], ["men", "ace", "cold", "grey", "lamp", "pond", 3, 1], ["men", "ace", "map", "gum", "ear", "coat", 3, 1], ["grave", "yard", "key", "ball", "pull", "lily", 2, 0], ["grave", "yard", "owl", "foot", "barn", "seed", 2, 0], ["in", "formal", "ink", "slow", "ball", "hat", 2, 0], ["in", "formal", "fan", "red", "bean", "pear", 2, 0], ["cam", "era", "sand", "ship", "bell", "mop", 3, 1], ["cam", "era", "corn", "rice", "dog", "boat", 3, 1], ["mid", "land", "ring", "loud", "ant", "sun", 2, 0], ["mid", "land", "bean", "desk", "frog", "door", 2, 0], ["get", "away", "blue", "key", "corn", "fast", 2, 0], ["get", "away", "cup", "melt", "log", "zip", 2, 0], ["but", "ton", "wolf", "push", "pull", "ice", 3, 1], ["but", "ton", "fast", "cook", "ship", "wing", 3, 1], ["frame", "work", "lake", "lily", "boat", "barn", 1, 0], ["frame", "work", "lamp", "sock", "frog", "shoe", 1, 0], ["out", "spoken", "wind", "moon", "goat", "thin", 2, 0], ["out", "spoken", "bee", "shut", "hat", "cart", 2, 0], ["rail", "way", "push", "cave", "cold", "hill", 2, 0], ["rail", "way", "fig", "face", "cake", "dark", 2, 0], ["which", "ever", "lion", "owl", "bat", "wind", 2, 0], ["which", "ever", "pin", "tall", "hair", "coat", 2, 0], ["through", "out", "kit", "ant", "shoe", "sand", 1, 0], ["through", "out", "sip", "sun", "ink", "lamb", 1, 0], ["whole", "some", "king", "coat", "yak", "swim", 2, 0], ["whole", "some", "pot", "snow", "kick", "dog", 2, 0], ["pop", "corn", "ball", "cow", "wing", "lake", 2, 0], ["pop", "corn", "pull", "deer", "rod", "jump", 2, 0], ["auto", "mobile", "park", "ear", "pig", "leaf", 3, 1], ["auto", "mobile", "fast", "game", "tree", "pin", 3, 1], ["rep", "air", "wind", "leaf", "swim", "hand", 3, 1], ["rep", "air", "tap", "ink", "sock", "sing", 3, 1], ["heart", "felt", "jog", "kick", "pin", "sock", 2, 0], ["heart", "felt", "open", "fast", "king", "mint", 2, 0], ["out", "post", "hen", "gum", "owl", "moss", 2, 0], ["out", "post", "lily", "cart", "cave", "cup", 2, 0], ["ear", "nest", "gum", "kit", "wing", "town", 3, 1], ["ear", "nest", "game", "hand", "town", "dark", 3, 1], ["out", "law", "lion", "cow", "egg", "frog", 2, 0], ["out", "law", "leaf", "ring", "lamp", "tree", 2, 0], ["high", "land", "rock", "pond", "hill", "toe", 3, 1], ["high", "land", "wall", "soup", "roof", "cold", 3, 1], ["out", "door", "jump", "tall", "cook", "gum", 1, 0], ["out", "door", "cat", "pin", "pear", "milk", 1, 0], ["as", "cent", "push", "star", "cave", "bean", 3, 1], ["as", "cent", "mud", "van", "melt", "bus", 3, 1], ["out", "put", "wolf", "top", "kite", "sock", 1, 0], ["out", "put", "cake", "lily", "kite", "zip", 1, 0], ["house", "hold", "lamp", "fan", "jump", "cook", 1, 0], ["house", "hold", "hill", "key", "log", "pen", 1, 0], ["snap", "shot", "web", "kick", "wind", "bush", 2, 0], ["snap", "shot", "pin", "slow", "fan", "jump", 2, 0], ["light", "house", "frog", "bus", "zip", "ring", 2, 0], ["light", "house", "drum", "leaf", "box", "snow", 2, 0], ["ten", "don", "soup", "log", "bush", "rain", 3, 1], ["ten", "don", "farm", "pen", "game", "owl", 3, 1], ["out", "let", "tail", "shut", "cook", "jog", 1, 0], ["out", "let", "milk", "yak", "cold", "cook", 1, 0], ["hall", "way", "frog", "shoe", "boat", "rock", 2, 0], ["hall", "way", "box", "hair", "star", "owl", 2, 0], ["mode", "rate", "farm", "web", "leg", "mud", 3, 1], ["mode", "rate", "nut", "pink", "ship", "page", 3, 1], ["sweet", "heart", "pink", "shoe", "ship", "tap", 2, 0], ["sweet", "heart", "rose", "pear", "push", "key", 2, 0], ["in", "take", "toe", "cook", "milk", "cup", 2, 0], ["in", "take", "owl", "page", "tree", "bed", 2, 0], ["down", "fall", "loud", "sip", "king", "pear", 2, 0], ["down", "fall", "map", "owl", "fig", "hug", 2, 0], ["west", "ward", "ant", "bird", "net", "snow", 3, 1], ["west", "ward", "top", "ant", "hair", "snow", 3, 1], ["gate", "way", "cave", "shoe", "cup", "pink", 2, 0], ["gate", "way", "moss", "zip", "milk", "gold", 2, 0], ["out", "ward", "ear", "fold", "cave", "leg", 3, 1], ["out", "ward", "bush", "toe", "kite", "mop", 3, 1], ["bar", "row", "barn", "dark", "star", "rod", 3, 1], ["bar", "row", "bird", "moss", "sip", "ink", 3, 1], ["club", "house", "mop", "tall", "bell", "tap", 2, 0], ["club", "house", "bus", "gum", "bird", "dark", 2, 0], ["some", "what", "door", "eye", "fish", "push", 1, 0], ["some", "what", "mint", "shop", "kit", "arm", 1, 0], ["now", "here", "face", "hen", "nut", "cart", 3, 1], ["now", "here", "leaf", "hug", "pin", "bee", 3, 1], ["broad", "cast", "king", "ink", "red", "nest", 1, 0], ["broad", "cast", "drum", "bus", "rice", "milk", 1, 0], ["bare", "foot", "farm", "moon", "goat", "soft", 2, 0], ["bare", "foot", "dark", "jam", "face", "arm", 2, 0], ["black", "out", "face", "hat", "page", "farm", 2, 0], ["black", "out", "lake", "log", "gum", "cave", 2, 0], ["friend", "ship", "fast", "lily", "leg", "pin", 1, 0], ["friend", "ship", "cow", "lily", "red", "mud", 1, 0], ["sand", "stone", "kit", "hold", "swim", "leg", 2, 0], ["sand", "stone", "hug", "soft", "lamp", "foot", 2, 0], ["book", "let", "lamb", "tall", "goat", "hen", 3, 1], ["book", "let", "fox", "sand", "cook", "farm", 3, 1], ["in", "fancy", "mud", "mint", "swim", "cart", 3, 1], ["in", "fancy", "hand", "rock", "open", "shop", 3, 1], ["up", "date", "hill", "arm", "fox", "rock", 1, 0], ["up", "date", "desk", "song", "boat", "cold", 1, 0], ["more", "over", "warm", "rod", "ink", "box", 1, 0], ["more", "over", "toe", "rose", "rod", "log", 1, 0], ["hard", "wood", "coat", "toe", "wig", "bell", 2, 0], ["hard", "wood", "lamb", "van", "foot", "thin", 2, 0], ["child", "hood", "pot", "blue", "wall", "warm", 2, 0], ["child", "hood", "plum", "shut", "bear", "milk", 2, 0], ["when", "ever", "warm", "town", "push", "snow", 1, 0], ["when", "ever", "pond", "snow", "wig", "town", 1, 0], ["just", "ice", "arm", "hair", "book", "hand", 3, 1], ["just", "ice", "warm", "arm", "box", "bear", 3, 1], ["safe", "guard", "ship", "rod", "boat", "warm", 2, 0], ["safe", "guard", "key", "eye", "zip", "rock", 2, 0], ["at", "tend", "bee", "snow", "ring", "bat", 3, 1], ["at", "tend", "pull", "shoe", "fan", "lid", 3, 1], ["some", "time", "toe", "cart", "bat", "wing", 1, 0], ["some", "time", "soup", "melt", "shoe", "tall", 1, 0], ["half", "way", "slow", "mint", "hen", "fan", 1, 0], ["half", "way", "ink", "wall", "wing", "sun", 1, 0], ["north", "west", "nose", "dark", "rug", "soft", 1, 0], ["north", "west", "king", "yak", "door", "soup", 1, 0], ["in", "tend", "rug", "red", "open", "bus", 1, 0], ["in", "tend", "hen", "push", "page", "corn", 1, 0], ["out", "fit", "cup", "top", "kit", "ice", 1, 0], ["out", "fit", "cow", "roof", "lid", "fig", 1, 0], ["high", "way", "lily", "jog", "wig", "ring", 1, 0], ["high", "way", "grey", "ant", "rod", "warm", 1, 0], ["in", "come", "cold", "eye", "pin", "sand", 1, 0], ["in", "come", "wig", "cake", "sip", "slow", 1, 0], ["as", "sign", "sing", "yak", "fan", "shoe", 3, 1], ["as", "sign", "pink", "coat", "net", "rain", 3, 1], ["at", "tribute", "bat", "push", "zip", "frog", 3, 1], ["at", "tribute", "shut", "dark", "melt", "pear", 3, 1], ["of", "ten", "soup", "nest", "desk", "cake", 3, 1], ["of", "ten", "hug", "grey", "wall", "bat", 3, 1], ["as", "set", "toe", "yak", "blue", "mud", 3, 1], ["as", "set", "coat", "cake", "nest", "rod", 3, 1], ["week", "end", "fan", "town", "boot", "nose", 1, 0], ["week", "end", "foot", "grey", "sock", "cave", 1, 0], ["non", "sense", "drum", "van", "moon", "zip", 1, 0], ["non", "sense", "lake", "toe", "roof", "rug", 1, 0], ["rid", "den", "bee", "bear", "lamb", "soup", 3, 1], ["rid", "den", "star", "lid", "owl", "shut", 3, 1], ["up", "side", "gum", "cake", "ship", "soup", 1, 0], ["up", "side", "fox", "zip", "fast", "sing", 1, 0], ["no", "body", "pink", "pond", "sock", "push", 1, 0], ["no", "body", "game", "nose", "coat", "pot", 1, 0], ["got", "ten", "lamb", "park", "bear", "shop", 3, 1], ["got", "ten", "hand", "hen", "cook", "desk", 3, 1], ["tho", "ugh", "tail", "star", "hair", "kick", 3, 1], ["tho", "ugh", "deer", "lake", "ball", "nest", 3, 1], ["mad", "den", "coat", "lamp", "star", "wall", 3, 1], ["mad", "den", "drum", "plum", "deer", "soft", 3, 1], ["key", "board", "ink", "ant", "corn", "tap", 1, 0], ["key", "board", "log", "van", "town", "jam", 1, 0], ["rebel", "lion", "hat", "wing", "bee", "tall", 3, 1], ["rebel", "lion", "bee", "cold", "pear", "web", 3, 1], ["for", "got", "barn", "pot", "fig", "egg", 1, 0], ["for", "got", "cave", "nut", "door", "rain", 1, 0], ["back", "ground", "goat", "eye", "ant", "mint", 1, 0], ["back", "ground", "hat", "star", "ball", "cold", 1, 0], ["not", "ice", "hold", "coat", "red", "goat", 3, 1], ["not", "ice", "loud", "game", "shut", "melt", 3, 1], ["out", "side", "rose", "pink", "egg", "tail", 1, 0], ["out", "side", "farm", "dark", "cat", "kite", 1, 0], ["micro", "phone", "ice", "shut", "road", "page", 3, 1], ["micro", "phone", "ball", "rice", "web", "milk", 3, 1], ["car", "pet", "ant", "wall", "goat", "duck", 3, 1], ["car", "pet", "desk", "star", "ink", "seed", 3, 1], ["my", "self", "hill", "lion", "toe", "star", 1, 0], ["my", "self", "rose", "fast", "lamp", "rice", 1, 0], ["on", "ward", "cave", "drum", "warm", "loud", 3, 1], ["on", "ward", "lamp", "bus", "cart", "owl", 3, 1], ["disc", "over", "red", "gum", "lion", "rose", 3, 1], ["disc", "over", "hen", "net", "zip", "lamp", 3, 1], ["we", "ave", "yak", "open", "wolf", "swim", 3, 1], ["we", "ave", "bear", "rock", "hat", "wind", 3, 1], ["some", "body", "kick", "frog", "sock", "soft", 1, 0], ["some", "body", "leaf", "hold", "moss", "king", 1, 0], ["police", "man", "hug", "pear", "cow", "bush", 3, 1], ["police", "man", "goat", "hair", "bear", "lion", 3, 1], ["an", "other", "bus", "song", "nest", "hair", 1, 0], ["an", "other", "hold", "rug", "fan", "sip", 1, 0], ["up", "ward", "jam", "barn", "roof", "duck", 3, 1], ["up", "ward", "eye", "top", "lamb", "bird", 3, 1], ["mean", "while", "lily", "cold", "face", "lamb", 1, 0], ["mean", "while", "wing", "road", "lamb", "web", 1, 0], ["do", "main", "nest", "kit", "game", "wig", 3, 1], ["do", "main", "cup", "leaf", "wind", "snow", 3, 1], ["is", "sue", "soup", "cold", "pot", "log", 3, 1], ["is", "sue", "ship", "bean", "lily", "fish", 3, 1], ["how", "ever", "hold", "king", "map", "toe", 1, 0], ["how", "ever", "cake", "pot", "wind", "slow", 1, 0], ["along", "side", "rice", "nut", "bat", "sand", 1, 0], ["along", "side", "ice", "fan", "mint", "dark", 1, 0], ["him", "self", "door", "zip", "gum", "cup", 1, 0], ["him", "self", "leaf", "cake", "foot", "key", 1, 0], ["wide", "spread", "lid", "melt", "book", "push", 1, 0], ["wide", "spread", "van", "pond", "tub", "ink", 1, 0], ["gen", "eric", "jog", "cup", "map", "game", 3, 1], ["gen", "eric", "nut", "game", "swim", "kite", 3, 1], ["in", "ability", "open", "soup", "song", "hat", 3, 1], ["in", "ability", "mop", "park", "kick", "bean", 3, 1], ["bar", "gain", "hug", "fold", "duck", "game", 3, 1], ["bar", "gain", "leg", "pink", "lid", "song", 3, 1], ["break", "fast", "red", "grey", "deer", "gold", 3, 1], ["break", "fast", "page", "key", "bat", "ice", 3, 1], ["bit", "ten", "yak", "cup", "ice", "fan", 3, 1], ["bit", "ten", "tail", "jog", "sip", "star", 3, 1], ["mar", "row", "egg", "fold", "hat", "coat", 3, 1], ["mar", "row", "bell", "roof", "push", "milk", 3, 1], ["in", "stance", "hill", "rock", "bed", "pond", 3, 1], ["in", "stance", "page", "ink", "dog", "bear", 3, 1], ["south", "east", "sing", "key", "bear", "sock", 1, 0], ["south", "east", "dog", "pear", "cave", "loud", 1, 0], ["be", "long", "nose", "king", "song", "shop", 3, 1], ["be", "long", "mop", "bell", "box", "log", 3, 1], ["foot", "ball", "bird", "door", "cave", "pond", 1, 0], ["foot", "ball", "nest", "ice", "frog", "bush", 1, 0], ["with", "draw", "cart", "tall", "town", "coat", 1, 0], ["with", "draw", "seed", "page", "moss", "open", 1, 0], ["every", "body", "ice", "van", "yak", "lily", 1, 0], ["every", "body", "tail", "nut", "lamp", "fold", 1, 0], ["life", "time", "goat", "snow", "cook", "tree", 1, 0], ["life", "time", "jam", "town", "web", "fish", 1, 0], ["it", "self", "nest", "face", "lake", "ink", 1, 0], ["it", "self", "warm", "pond", "wing", "bus", 1, 0], ["any", "where", "soup", "log", "ice", "wall", 1, 0], ["any", "where", "sun", "shop", "wolf", "tree", 1, 0], ["fresh", "man", "hen", "cat", "melt", "dark", 3, 1], ["fresh", "man", "sip", "tap", "top", "ice", 3, 1], ["no", "where", "jump", "sock", "shop", "arm", 1, 0], ["no", "where", "zip", "thin", "duck", "tree", 1, 0], ["were", "wolf", "box", "dog", "book", "door", 3, 1], ["were", "wolf", "cake", "roof", "lamb", "blue", 3, 1], ["room", "mate", "cow", "fast", "box", "cold", 3, 1], ["room", "mate", "grey", "town", "lion", "tree", 3, 1], ["in", "famous", "tap", "boot", "pull", "ant", 3, 1], ["in", "famous", "corn", "frog", "kick", "game", 3, 1], ["north", "east", "hill", "coat", "nut", "tap", 1, 0], ["north", "east", "arm", "snow", "gold", "wig", 1, 0], ["other", "wise", "sock", "wolf", "pot", "cart", 1, 0], ["other", "wise", "ear", "song", "swim", "tub", 1, 0], ["or", "bit", "sing", "pink", "arm", "tail", 3, 1], ["or", "bit", "gum", "cart", "slow", "ring", 3, 1], ["under", "stand", "road", "bat", "ship", "dark", 1, 0], ["under", "stand", "soup", "jog", "owl", "kit", 1, 0], ["work", "shop", "tub", "leg", "ring", "top", 1, 0], ["work", "shop", "drum", "rod", "van", "loud", 1, 0], ["any", "way", "lamp", "loud", "duck", "bed", 1, 0], ["any", "way", "melt", "soup", "bus", "grey", 1, 0], ["photo", "graph", "snow", "cook", "wig", "rose", 3, 1], ["photo", "graph", "wall", "shoe", "kick", "star", 3, 1], ["break", "down", "ant", "map", "ear", "farm", 1, 0], ["break", "down", "song", "nest", "moss", "wolf", 1, 0], ["high", "light", "nut", "sip", "wing", "bean", 1, 0], ["high", "light", "hand", "sing", "jog", "fig", 1, 0], ["to", "day", "eye", "goat", "rock", "fold", 1, 0], ["to", "day", "shoe", "tree", "leg", "dark", 1, 0], ["birth", "day", "bean", "pen", "milk", "cow", 1, 0], ["birth", "day", "bell", "eye", "tap", "map", 1, 0], ["be", "hold", "moon", "tall", "shop", "door", 3, 1], ["be", "hold", "hair", "eye", "sun", "jump", 3, 1], ["head", "line", "shop", "game", "mop", "hand", 1, 0], ["head", "line", "soup", "blue", "bed", "rod", 1, 0], ["for", "get", "fold", "nut", "rain", "barn", 1, 0], ["for", "get", "pen", "hair", "wall", "town", 1, 0], ["in", "secure", "rug", "nest", "web", "fast", 3, 1], ["in", "secure", "bean", "bus", "farm", "song", 3, 1], ["chair", "man", "zip", "cave", "shop", "tail", 3, 1], ["chair", "man", "soft", "wig", "sip", "cake", 3, 1], ["tho", "rough", "foot", "nut", "star", "bird", 3, 1], ["tho", "rough", "star", "fold", "cup", "lake", 3, 1], ["micro", "scope", "open", "hair", "eye", "bed", 3, 1], ["micro", "scope", "milk", "blue", "van", "hug", 3, 1], ["else", "where", "roof", "fan", "moss", "tall", 1, 0], ["else", "where", "ice", "shut", "hug", "fan", 1, 0], ["be", "cause", "bell", "rice", "fox", "wolf", 3, 1], ["be", "cause", "thin", "park", "town", "mint", 3, 1], ["rest", "ore", "tub", "melt", "net", "pen", 3, 1], ["rest", "ore", "shop", "fan", "rice", "deer", 3, 1], ["with", "out", "warm", "desk", "sock", "hill", 1, 0], ["with", "out", "cup", "lion", "farm", "melt", 1, 0], ["rep", "eat", "open", "cup", "rod", "cow", 3, 1], ["rep", "eat", "wind", "wall", "rain", "mop", 3, 1], ["over", "all", "toe", "hat", "log", "cave", 1, 0], ["over", "all", "rod", "fold", "rock", "warm", 1, 0], ["off", "ice", "desk", "pear", "plum", "soft", 3, 1], ["off", "ice", "soft", "seed", "hat", "pink", 3, 1], ["leg", "end", "red", "page", "bed", "tall", 3, 1], ["leg", "end", "warm", "mint", "log", "bean", 3, 1], ["be", "half", "jog", "cup", "song", "nut", 3, 1], ["be", "half", "cave", "egg", "map", "soup", 3, 1], ["south", "west", "foot", "wall", "town", "wolf", 1, 0], ["south", "west", "roof", "pin", "lamb", "hand", 1, 0], ["law", "suit", "egg", "blue", "hair", "bus", 1, 0], ["law", "suit", "slow", "star", "fox", "net", 1, 0], ["over", "come", "fish", "fan", "sun", "drum", 1, 0], ["over", "come", "sun", "toe", "barn", "lamb", 1, 0], ["gentle", "man", "lake", "soft", "page", "thin", 3, 1], ["gentle", "man", "corn", "zip", "coat", "ink", 3, 1], ["every", "day", "box", "tap", "fig", "tub", 1, 0], ["every", "day", "cave", "fig", "jump", "rug", 1, 0], ["an", "them", "fig", "tail", "van", "ship", 3, 1], ["an", "them", "zip", "gold", "roof", "map", 3, 1], ["in", "direct", "hold", "page", "rain", "shop", 1, 0], ["in", "direct", "moss", "gum", "key", "yak", 1, 0], ["ave", "rage", "log", "town", "bear", "shut", 3, 1], ["ave", "rage", "open", "rug", "van", "town", 3, 1], ["good", "man", "eye", "star", "rod", "fast", 3, 1], ["good", "man", "push", "cook", "rose", "barn", 3, 1], ["base", "ball", "king", "face", "hill", "lion", 1, 0], ["base", "ball", "door", "bush", "bat", "push", 1, 0], ["to", "ken", "kick", "cave", "foot", "ant", 3, 1], ["to", "ken", "lid", "song", "mint", "cook", 3, 1], ["every", "where", "grey", "pink", "rock", "book", 1, 0], ["every", "where", "lamb", "hen", "bee", "wolf", 1, 0], ["gen", "era", "zip", "fast", "cave", "kick", 3, 1], ["gen", "era", "ink", "sock", "tree", "shoe", 3, 1]]
+  };
+  /* ===== Verbal reasoning types (week 2) =====
+     Each verbal rule gives make(level) for level 1 (easier) to 3 (harder), returning
+     {mode:'input', stem, answer, inputmode, explain, solution}  or
+     {mode:'pick', parts:[text, [words], text, [words], text], ans:[i,j], explain, solution}.
+     BANK (letter bridges and compound words) is built offline by make_word_banks.py
+     and checked against a dictionary so that only one answer works. */
+  var LEVEL_NAME = {
+    1: 'easier',
+    2: 'medium',
+    3: 'harder'
+  };
+  var esc = function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  };
+
+  /* --- Letter that ends one word and starts the next --- */
+  RULES.push({
+    id: 'letter-bridge',
+    week: 2,
+    from: 'Missing letter (Q3–5)',
+    title: 'One letter ends one word and starts the next',
+    verbal: true,
+    make(lv) {
+      var pool = BANK.LB.filter(function (q) {
+          return q[5] === lv;
+        }),
+        q = pick(pool.length ? pool : BANK.LB),
+        _q = _slicedToArray(q, 5),
+        s1 = _q[0],
+        t1 = _q[1],
+        s2 = _q[2],
+        t2 = _q[3],
+        L = _q[4];
+      return {
+        mode: 'input',
+        inputmode: 'text',
+        maxlength: 1,
+        prompt: 'Find the letter that will finish the first word and start the second word of each pair. The same letter must work for both pairs.',
+        stem: "<span class=\"w\">".concat(s1, " ( ? ) ").concat(t1, "</span><span class=\"w\">").concat(s2, " ( ? ) ").concat(t2, "</span>"),
+        answer: L,
+        solution: "<b>".concat(L, "</b>: ").concat(s1, " + ").concat(L, " = <b>").concat(s1 + L, "</b>, ").concat(L, " + ").concat(t1, " = <b>").concat(L + t1, "</b>; ").concat(s2, " + ").concat(L, " = <b>").concat(s2 + L, "</b>, ").concat(L, " + ").concat(t2, " = <b>").concat(L + t2, "</b>."),
+        explain: 'Try letters one at a time. A letter only counts if it makes FOUR real words: both words in the first pair and both in the second. Say each new word in your head and check it is a real word, not just a sound.'
+      };
+    }
+  });
+  var stepTxt = function stepTxt(k) {
+    return k[0] === '+' ? "add ".concat(k[1]) : k[0] === '-' ? "take away ".concat(k[1]) : k[0] === 'x' ? "multiply by ".concat(k[1]) : "add ".concat(k[1], ", then ").concat(k[1] + k[2], ", then ").concat(k[1] + 2 * k[2], "\u2026");
+  };
+  RULES.push({
+    id: 'number-sequence',
+    week: 2,
+    from: 'Number sequences (Q19–24)',
+    title: 'Number sequences, especially two taking turns',
+    verbal: true,
+    make(lv) {
+      var q = chance(.55) ? interleaved(lv) : otherSeq(lv);
+      return {
+        mode: 'input',
+        inputmode: 'numeric',
+        maxlength: 5,
+        prompt: 'Find the number that continues the sequence in the best way.',
+        stem: "<span class=\"w seq\">".concat(q.shown.join(', '), ", ( ? )</span>"),
+        answer: String(q.ans),
+        solution: q.solution,
+        explain: 'Write the gaps between the numbers underneath. If the gaps make no pattern, look at every OTHER number: often there are two separate sequences taking turns (1st, 3rd, 5th… and 2nd, 4th, 6th…). Then work out which of the two the next number belongs to.'
+      };
+    }
+  });
+
+  /* --- Word analogies with two brackets ---
+     [A, [right, wrong, wrong], B, [right, wrong, wrong], level, explanation or null for opposite-synonym pairs] */
+  var WA = [['happy', ['cheerful', 'laugh', 'party'], 'sad', ['gloomy', 'cry', 'funeral'], 1], ['big', ['huge', 'elephant', 'heavy'], 'small', ['tiny', 'ant', 'quiet'], 1], ['fast', ['quick', 'race', 'wheel'], 'slow', ['sluggish', 'snail', 'late'], 1], ['brave', ['bold', 'soldier', 'battle'], 'afraid', ['scared', 'mouse', 'ghost'], 1], ['wise', ['sensible', 'owl', 'book'], 'foolish', ['silly', 'clown', 'balloon'], 1], ['ancient', ['old', 'ruins', 'castle'], 'modern', ['new', 'phone', 'city'], 1], ['hungry', ['starving', 'lunch', 'stomach'], 'full', ['stuffed', 'sofa', 'belt'], 1], ['rich', ['wealthy', 'castle', 'bank'], 'poor', ['needy', 'puddle', 'beg'], 2], ['begin', ['commence', 'ribbon', 'bell'], 'end', ['conclude', 'curtain', 'credits'], 2], ['help', ['assist', 'nurse', 'kind'], 'hinder', ['obstruct', 'wall', 'slow'], 2], ['generous', ['charitable', 'wealthy', 'present'], 'selfish', ['greedy', 'poor', 'toy'], 2], ['victory', ['triumph', 'trophy', 'flag'], 'defeat', ['loss', 'sulk', 'whistle'], 2], ['ascend', ['rise', 'ladder', 'kite'], 'descend', ['sink', 'basement', 'pebble'], 2], ['calm', ['tranquil', 'pond', 'yoga'], 'angry', ['furious', 'red', 'slam'], 2], ['honest', ['truthful', 'judge', 'receipt'], 'deceitful', ['lying', 'fox', 'mask'], 2], ['strong', ['mighty', 'muscle', 'lift'], 'weak', ['feeble', 'kitten', 'drop'], 2], ['tired', ['weary', 'pillow', 'night'], 'energetic', ['lively', 'puppy', 'trampoline'], 2], ['abundant', ['plentiful', 'harvest', 'wealthy'], 'scarce', ['rare', 'famine', 'empty'], 3], ['expand', ['enlarge', 'balloon', 'puff'], 'contract', ['shrink', 'deal', 'sign'], 3], ['polite', ['courteous', 'please', 'queen'], 'rude', ['insolent', 'shout', 'bully'], 3], ['important', ['vital', 'mayor', 'crown'], 'trivial', ['petty', 'crumb', 'dust'], 3], ['cautious', ['wary', 'helmet', 'tortoise'], 'reckless', ['rash', 'motorbike', 'jump'], 3], ['humble', ['modest', 'bow', 'servant'], 'arrogant', ['conceited', 'mirror', 'trumpet'], 3], ['vague', ['unclear', 'shrug', 'cloud'], 'precise', ['exact', 'needle', 'compass'], 3], ['eager', ['keen', 'queue', 'race'], 'reluctant', ['unwilling', 'umbrella', 'sigh'], 3], ['dog', ['puppy', 'bark', 'sofa'], 'horse', ['foal', 'field', 'apple'], 1, 'A young dog is a puppy; a young horse is a foal.'], ['cat', ['kitten', 'purr', 'basket'], 'sheep', ['lamb', 'farm', 'cloud'], 1, 'A young cat is a kitten; a young sheep is a lamb.'], ['swan', ['cygnet', 'lake', 'white'], 'deer', ['fawn', 'antler', 'park'], 3, 'A young swan is a cygnet; a young deer is a fawn.'], ['goose', ['gosling', 'honk', 'pond'], 'kangaroo', ['joey', 'pouch', 'hop'], 3, 'A young goose is a gosling; a young kangaroo is a joey.'], ['bee', ['hive', 'honey', 'buzz'], 'badger', ['sett', 'stripe', 'night'], 3, 'A bee lives in a hive; a badger lives in a sett.'], ['pig', ['sty', 'mud', 'pink'], 'horse', ['stable', 'gallop', 'rider'], 1, 'A pig lives in a sty; a horse lives in a stable.'], ['bird', ['nest', 'song', 'feather'], 'rabbit', ['burrow', 'carrot', 'field'], 2, 'A bird lives in a nest; a rabbit lives in a burrow.'], ['wolf', ['pack', 'howl', 'grey'], 'fish', ['shoal', 'fin', 'pond'], 2, 'A group of wolves is a pack; a group of fish is a shoal.'], ['lion', ['pride', 'mane', 'zoo'], 'bee', ['swarm', 'sting', 'flower'], 3, 'A group of lions is a pride; a group of bees is a swarm.'], ['stallion', ['mare', 'gallop', 'field'], 'ram', ['ewe', 'horn', 'wool'], 3, 'A stallion is a male horse and a mare is a female horse; a ram is a male sheep and a ewe is a female sheep.'], ['king', ['queen', 'crown', 'castle'], 'prince', ['princess', 'frog', 'horse'], 1, 'The female of a king is a queen; the female of a prince is a princess.'], ['chef', ['kitchen', 'soup', 'hat'], 'judge', ['court', 'guilty', 'hammer'], 2, 'A chef works in a kitchen; a judge works in a court.'], ['pilot', ['cockpit', 'wings', 'sky'], 'surgeon', ['theatre', 'scalpel', 'mask'], 3, 'A pilot works in a cockpit; a surgeon works in an operating theatre.'], ['hot', ['cold', 'warm', 'pepper'], 'wet', ['dry', 'puddle', 'towel'], 1, 'Cold is the opposite of hot; dry is the opposite of wet.'], ['early', ['late', 'alarm', 'bird'], 'full', ['empty', 'plate', 'moon'], 1, 'Late is the opposite of early; empty is the opposite of full.'], ['finger', ['hand', 'glove', 'point'], 'petal', ['flower', 'pink', 'scent'], 1, 'A finger is part of a hand; a petal is part of a flower.'], ['page', ['book', 'read', 'number'], 'brick', ['wall', 'red', 'heavy'], 2, 'A page is part of a book; a brick is part of a wall.']];
+  RULES.push({
+    id: 'word-analogy',
+    week: 2,
+    from: 'Word analogies (Q45–49)',
+    title: 'Word is to word, as word is to word',
+    verbal: true,
+    make(lv) {
+      var pool = WA.filter(function (q) {
+          return q[4] === lv;
+        }),
+        q = pick(pool.length ? pool : WA),
+        _q2 = _slicedToArray(q, 6),
+        A = _q2[0],
+        o1 = _q2[1],
+        B = _q2[2],
+        o2 = _q2[3],
+        ex = _q2[5];
+      var s1 = shuffle([0, 1, 2]),
+        s2 = shuffle([0, 1, 2]);
+      return {
+        mode: 'pick',
+        prompt: 'Choose one word from each set of brackets to complete the sentence in the most sensible way.',
+        parts: ["<b>".concat(A[0].toUpperCase() + A.slice(1), "</b> is to"), s1.map(function (i) {
+          return o1[i];
+        }), "as <b>".concat(B, "</b> is to"), s2.map(function (i) {
+          return o2[i];
+        }), ''],
+        ans: [s1.indexOf(0), s2.indexOf(0)],
+        solution: ex ? "<b>".concat(o1[0], "</b> and <b>").concat(o2[0], "</b>. ").concat(ex) : "<b>".concat(o1[0], "</b> and <b>").concat(o2[0], "</b>. ").concat(o1[0][0].toUpperCase() + o1[0].slice(1), " means the same as ").concat(A, ", and ").concat(o2[0], " means the same as ").concat(B, ". (").concat(A[0].toUpperCase() + A.slice(1), " and ").concat(B, " are opposites.)"),
+        explain: 'First work out how the two words in bold are linked. Then find the word that has EXACTLY the same link in each half. A word that is only connected to the bold word (like "race" for "fast") is a trap: you need the word that means the same, or that matches the link precisely. Both words must be right.'
+      };
+    }
+  });
+
+  /* --- Compound words (watch for joins where the sound changes) --- */
+  RULES.push({
+    id: 'compound-word',
+    week: 2,
+    from: 'Make a new word (Q55–59)',
+    title: 'Join two words to make a new word',
+    verbal: true,
+    make(lv) {
+      var pool = BANK.C.filter(function (c) {
+          return c[6] === lv;
+        }),
+        q = pick(pool.length ? pool : BANK.C),
+        _q3 = _slicedToArray(q, 8),
+        a = _q3[0],
+        b = _q3[1],
+        x1 = _q3[2],
+        x2 = _q3[3],
+        y1 = _q3[4],
+        y2 = _q3[5],
+        snd = _q3[7];
+      var l1 = shuffle([a, x1, x2]),
+        l2 = shuffle([b, y1, y2]);
+      return {
+        mode: 'pick',
+        prompt: 'Choose a word from the first set, followed by a word from the second set, that join together to make a new word.',
+        parts: ['', l1, '', l2, ''],
+        ans: [l1.indexOf(a), l2.indexOf(b)],
+        solution: "".concat(a, " + ").concat(b, " = <b>").concat(a + b, "</b>.") + (snd ? " Notice that \"".concat(a + b, "\" doesn't SOUND like \"").concat(a, "\" and \"").concat(b, "\" said one after the other, which is why it is easy to miss.") : ''),
+        explain: 'Try joining each word in the first set to each word in the second set, and look at the SPELLING of the new word, not just the sound. Many answers sound different once joined (now + here = nowhere, car + pet = carpet, is + land = island).'
+      };
+    }
+  });
+
+  /* ===== Question builder ===== */
+  var PROMPTS = {
+    like2: 'Which shape on the right is most like the two shapes on the left?',
+    like3: 'Which shape on the right goes best with the three shapes on the left?',
+    odd: 'Which shape is the odd one out?',
+    analogy: 'The first shape changes into the second. Which shape does the third one change into in the same way?'
+  };
+  var KEY = 'nvr-progress-v1';
+  var prog = {};
+  try {
+    prog = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    prog = {};
+  }
+  var saveProg = function saveProg() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(prog));
+    } catch (e) {}
+  };
+  var stat = function stat(id) {
+    return prog[id] || (prog[id] = {
+      a: 0,
+      c: 0
+    });
+  };
+  var latestWeek = Math.max.apply(null, RULES.map(function (r) {
+    return r.week;
+  }));
+  var $ = function $(id) {
+    return document.getElementById(id);
+  };
+  var cur = null,
+    done = false,
+    last = null,
+    sess = {
+      n: 0,
+      c: 0,
+      streak: 0
+    };
+  var chooseFormat = function chooseFormat(r) {
+    return r.verbal ? 'verbal' : r.analogy ? 'analogy' : chance(.7) ? r.formats[0] : pick(r.formats);
+  };
+  var L = 'abcde';
+  var fig = function fig(s) {
+    return "<div class=\"fig\">".concat(s, "</div>");
+  };
+  var sel = [-1, -1];
+  var og = function og(lbl, rs) {
+    return "<optgroup label=\"".concat(lbl, "\">") + rs.map(function (r) {
+      return "<option value=\"".concat(r.id, "\">").concat(r.title, "</option>");
+    }).join('') + '</optgroup>';
+  };
+  $('pick').innerHTML = "<option value=\"all\">Everything (focus on weakest)</option><option value=\"shapes\">All shape puzzles</option><option value=\"words\">All word and number puzzles</option>" + og('Shape puzzles', RULES.filter(function (r) {
+    return !r.verbal;
+  })) + og('Word and number puzzles', RULES.filter(function (r) {
+    return r.verbal;
+  }));
+  try {
+    var v = localStorage.getItem(KEY + '-pick');
+    if (v && $('pick').querySelector("option[value=\"".concat(v, "\"]"))) $('pick').value = v;
+    var l = localStorage.getItem(KEY + '-lvl');
+    if (l) $('lvl').value = l;
+  } catch (e) {}
+  $('pick').addEventListener('change', function (e) {
+    try {
+      localStorage.setItem(KEY + '-pick', e.target.value);
+    } catch (_) {}
+    last = null;
+    next();
+  });
+  $('lvl').addEventListener('change', function (e) {
+    try {
+      localStorage.setItem(KEY + '-lvl', e.target.value);
+    } catch (_) {}
+    if (cur && cur.format === 'verbal' && !done) next();
+  });
+  $('qa').addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== $('qa') && !(t.className && /\b(opt|wb|btn)\b/.test(t.className))) t = t.parentNode;
+    if (!t || t === $('qa')) return;
+    if (/\bopt\b/.test(t.className)) answer(+t.getAttribute('data-i'));else if (/\bwb\b/.test(t.className)) {
+      if (done) return;
+      var g = +t.getAttribute('data-g'),
+        i = +t.getAttribute('data-i');
+      sel[g] = i;
+      var bs = $('qa').getElementsByClassName('wb');
+      for (var k = 0; k < bs.length; k++) {
+        var b = bs[k];
+        if (+b.getAttribute('data-g') === g) b.className = 'wb' + (+b.getAttribute('data-i') === i ? ' on' : '');
+      }
+      $('chk').disabled = !(sel[0] >= 0 && sel[1] >= 0);
+    } else if (t.id === 'chk') checkVerbal();else if (t.id === 'nx') next();
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = e.target.tagName,
+      k = (e.key || '').toLowerCase();
+    if (tag === 'SELECT') return;
+    if (tag === 'INPUT') {
+      if (k === 'enter') {
+        checkVerbal();
+        e.preventDefault();
+      }
+      return;
+    }
+    if (cur && cur.format !== 'verbal' && !done && k.length === 1 && (L.indexOf(k) >= 0 || '12345'.indexOf(k) >= 0)) {
+      answer(L.indexOf(k) >= 0 ? L.indexOf(k) : +k - 1);
+      e.preventDefault();
+    } else if (done && k === 'enter' && e.target.id !== 'nx') {
+      next();
+      e.preventDefault();
+    }
+  });
+  var armed = false;
+  $('reset').addEventListener('click', function () {
+    var b = $('reset');
+    if (!armed) {
+      armed = true;
+      b.textContent = 'Tap again to wipe all progress';
+      setTimeout(function () {
+        armed = false;
+        b.textContent = 'Reset progress';
+      }, 4000);
+      return;
+    }
+    prog = {};
+    saveProg();
+    armed = false;
+    b.textContent = 'Reset progress';
+    drawProg();
+  });
+  drawProg();
+  next();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+/* ===== Verbal reasoning types (week 2) =====
+   Each verbal rule gives make(level) for level 1 (easier) to 3 (harder), returning
+   {mode:'input', stem, answer, inputmode, explain, solution}  or
+   {mode:'pick', parts:[text, [words], text, [words], text], ans:[i,j], explain, solution}.
+   BANK (letter bridges and compound words) is built offline by make_word_banks.py
+   and checked against a dictionary so that only one answer works. */
+const LEVEL_NAME={1:'easier',2:'medium',3:'harder'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+/* --- Letter that ends one word and starts the next --- */
+RULES.push({id:'letter-bridge',week:2,from:'Missing letter (Q3–5)',title:'One letter ends one word and starts the next',verbal:true,
+ make(lv){
+  const pool=BANK.LB.filter(q=>q[5]===lv),q=pick(pool.length?pool:BANK.LB),[s1,t1,s2,t2,L]=q;
+  return{mode:'input',inputmode:'text',maxlength:1,
+    prompt:'Find the letter that will finish the first word and start the second word of each pair. The same letter must work for both pairs.',
+    stem:`<span class="w">${s1} ( ? ) ${t1}</span><span class="w">${s2} ( ? ) ${t2}</span>`,
+    answer:L,
+    solution:`<b>${L}</b>: ${s1} + ${L} = <b>${s1+L}</b>, ${L} + ${t1} = <b>${L+t1}</b>; ${s2} + ${L} = <b>${s2+L}</b>, ${L} + ${t2} = <b>${L+t2}</b>.`,
+    explain:'Try letters one at a time. A letter only counts if it makes FOUR real words: both words in the first pair and both in the second. Say each new word in your head and check it is a real word, not just a sound.'}
+ }});
+
+/* --- Number sequences (focus: two sequences taking turns) --- */
+function seqStep(kind,v,i){return kind[0]==='+'?v+kind[1]:kind[0]==='-'?v-kind[1]:kind[0]==='x'?v*kind[1]:kind[0]==='g'?v+kind[1]+i*kind[2]:v}
+const stepTxt=k=>k[0]==='+'?`add ${k[1]}`:k[0]==='-'?`take away ${k[1]}`:k[0]==='x'?`multiply by ${k[1]}`:`add ${k[1]}, then ${k[1]+k[2]}, then ${k[1]+2*k[2]}…`;
+function interleaved(lv){
+  for(;;){
+    const kinds=lv===1?[['+',ri(1,5)],['+',ri(2,6)]]
+      :lv===2?shuffle([['+',ri(2,7)],pick([['-',ri(1,4)],['x',2],['+',ri(8,12)]])])
+      :shuffle([pick([['x',2],['x',3],['g',1,1]]),pick([['-',ri(2,6)],['+',ri(3,9)],['g',2,2]])]);
+    const st=[ri(1,lv===3?6:12),ri(1,lv===3?20:15)];if(kinds.some(k=>k[0]==='-'))st[kinds.findIndex(k=>k[0]==='-')]+=ri(20,35);
+    const n=ri(6,8),terms=[],sub=[[st[0]],[st[1]]];
+    while(sub[0].length+sub[1].length<n+1){for(const j of[0,1]){const s=sub[j];s.push(seqStep(kinds[j],s[s.length-1],s.length-1))}}
+    for(let i=0;i<n+1;i++)terms.push(sub[i%2][Math.floor(i/2)]);
+    const ans=terms[n],shown=terms.slice(0,n);
+    if(terms.some(t=>t<0||t>400)||new Set(shown).size<4)continue;
+    const odd=shown.filter((_,i)=>i%2===0),even=shown.filter((_,i)=>i%2===1),nextIsOdd=n%2===0;
+    return{shown,ans,solution:`Two sequences take turns. 1st, 3rd, 5th… terms: ${odd.join(', ')} (${stepTxt(kinds[0])}). 2nd, 4th, 6th… terms: ${even.join(', ')} (${stepTxt(kinds[1])}). The next term belongs to the ${nextIsOdd?'first':'second'} sequence, so it is <b>${ans}</b>.`}
+  }
+}
+function otherSeq(lv){
+  for(;;){const r=otherSeq1(lv);if(r.shown.every(v=>v>=0)&&r.ans>=0)return r}
+}
+function otherSeq1(lv){
+  const t=pick(lv===1?['alt','grow','plain']:lv===2?['alt','grow','square','tri']:['fib','mulinc','grow2','square']);
+  let s=[],sol='';
+  if(t==='plain'){const d=ri(3,9),a=ri(1,20),down=chance(.4);s=Array.apply(null,Array(6)).map((_,i)=>down?a+60-d*i:a+d*i);sol=`${down?'Take away':'Add'} ${d} each time.`}
+  if(t==='alt'){const a=ri(3,9),b=ri(1,a-1),x=ri(10,30);s=[x];for(let i=1;i<7;i++)s.push(s[i-1]+(i%2?-a:b));sol=`The steps take turns: take away ${a}, then add ${b}.`;if(chance(.5)){s=[x];for(let i=1;i<7;i++)s.push(s[i-1]+(i%2?a:-b));sol=`The steps take turns: add ${a}, then take away ${b}.`}}
+  if(t==='grow'){const a=ri(1,10),d=pick([1,2]),down=chance(.35);s=[down?a+60:a];for(let i=1;i<6;i++)s.push(s[i-1]+(down?-1:1)*d*i);sol=`The gaps ${down?'shrink the number by':'grow'}: ${[1,2,3,4,5].map(i=>d*i).join(', ')}… so next ${down?'take away':'add'} ${d*6}.`}
+  if(t==='grow2'){const a=ri(1,5);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]+i*i);sol='The gaps are square numbers: 1, 4, 9, 16, 25… so next add 36.'}
+  if(t==='square'){const off=pick([0,1,-1,2]);s=[1,2,3,4,5,6,7].map(n=>n*n+off);sol=`These are the square numbers${off?` ${off>0?'plus':'minus'} ${Math.abs(off)}`:''}: 1×1, 2×2, 3×3…`}
+  if(t==='tri'){s=[1,3,6,10,15,21,28];sol='The gaps grow by one each time: +2, +3, +4, +5, +6… (triangle numbers).'}
+  if(t==='fib'){const a=ri(1,6),b=ri(2,10);s=[a,b];for(let i=2;i<7;i++)s.push(s[i-1]+s[i-2]);sol='Each number is the two before it added together.'}
+  if(t==='mulinc'){const a=ri(1,4);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]*i);sol='Multiply by 1, then 2, then 3, then 4… each time.'}
+  const ans=s[s.length-1];return{shown:s.slice(0,-1),ans,solution:sol+` The answer is <b>${ans}</b>.`}
+}
+RULES.push({id:'number-sequence',week:2,from:'Number sequences (Q19–24)',title:'Number sequences, especially two taking turns',verbal:true,
+ make(lv){
+  const q=chance(.55)?interleaved(lv):otherSeq(lv);
+  return{mode:'input',inputmode:'numeric',maxlength:5,
+    prompt:'Find the number that continues the sequence in the best way.',
+    stem:`<span class="w seq">${q.shown.join(', ')}, ( ? )</span>`,answer:String(q.ans),solution:q.solution,
+    explain:'Write the gaps between the numbers underneath. If the gaps make no pattern, look at every OTHER number: often there are two separate sequences taking turns (1st, 3rd, 5th… and 2nd, 4th, 6th…). Then work out which of the two the next number belongs to.'}
+ }});
+
+/* --- Word analogies with two brackets ---
+   [A, [right, wrong, wrong], B, [right, wrong, wrong], level, explanation or null for opposite-synonym pairs] */
+const WA=[
+ ['happy',['cheerful','laugh','party'],'sad',['gloomy','cry','funeral'],1],
+ ['big',['huge','elephant','heavy'],'small',['tiny','ant','quiet'],1],
+ ['fast',['quick','race','wheel'],'slow',['sluggish','snail','late'],1],
+ ['brave',['bold','soldier','battle'],'afraid',['scared','mouse','ghost'],1],
+ ['wise',['sensible','owl','book'],'foolish',['silly','clown','balloon'],1],
+ ['ancient',['old','ruins','castle'],'modern',['new','phone','city'],1],
+ ['hungry',['starving','lunch','stomach'],'full',['stuffed','sofa','belt'],1],
+ ['rich',['wealthy','castle','bank'],'poor',['needy','puddle','beg'],2],
+ ['begin',['commence','ribbon','bell'],'end',['conclude','curtain','credits'],2],
+ ['help',['assist','nurse','kind'],'hinder',['obstruct','wall','slow'],2],
+ ['generous',['charitable','wealthy','present'],'selfish',['greedy','poor','toy'],2],
+ ['victory',['triumph','trophy','flag'],'defeat',['loss','sulk','whistle'],2],
+ ['ascend',['rise','ladder','kite'],'descend',['sink','basement','pebble'],2],
+ ['calm',['tranquil','pond','yoga'],'angry',['furious','red','slam'],2],
+ ['honest',['truthful','judge','receipt'],'deceitful',['lying','fox','mask'],2],
+ ['strong',['mighty','muscle','lift'],'weak',['feeble','kitten','drop'],2],
+ ['tired',['weary','pillow','night'],'energetic',['lively','puppy','trampoline'],2],
+ ['abundant',['plentiful','harvest','wealthy'],'scarce',['rare','famine','empty'],3],
+ ['expand',['enlarge','balloon','puff'],'contract',['shrink','deal','sign'],3],
+ ['polite',['courteous','please','queen'],'rude',['insolent','shout','bully'],3],
+ ['important',['vital','mayor','crown'],'trivial',['petty','crumb','dust'],3],
+ ['cautious',['wary','helmet','tortoise'],'reckless',['rash','motorbike','jump'],3],
+ ['humble',['modest','bow','servant'],'arrogant',['conceited','mirror','trumpet'],3],
+ ['vague',['unclear','shrug','cloud'],'precise',['exact','needle','compass'],3],
+ ['eager',['keen','queue','race'],'reluctant',['unwilling','umbrella','sigh'],3],
+ ['dog',['puppy','bark','sofa'],'horse',['foal','field','apple'],1,'A young dog is a puppy; a young horse is a foal.'],
+ ['cat',['kitten','purr','basket'],'sheep',['lamb','farm','cloud'],1,'A young cat is a kitten; a young sheep is a lamb.'],
+ ['swan',['cygnet','lake','white'],'deer',['fawn','antler','park'],3,'A young swan is a cygnet; a young deer is a fawn.'],
+ ['goose',['gosling','honk','pond'],'kangaroo',['joey','pouch','hop'],3,'A young goose is a gosling; a young kangaroo is a joey.'],
+ ['bee',['hive','honey','buzz'],'badger',['sett','stripe','night'],3,'A bee lives in a hive; a badger lives in a sett.'],
+ ['pig',['sty','mud','pink'],'horse',['stable','gallop','rider'],1,'A pig lives in a sty; a horse lives in a stable.'],
+ ['bird',['nest','song','feather'],'rabbit',['burrow','carrot','field'],2,'A bird lives in a nest; a rabbit lives in a burrow.'],
+ ['wolf',['pack','howl','grey'],'fish',['shoal','fin','pond'],2,'A group of wolves is a pack; a group of fish is a shoal.'],
+ ['lion',['pride','mane','zoo'],'bee',['swarm','sting','flower'],3,'A group of lions is a pride; a group of bees is a swarm.'],
+ ['stallion',['mare','gallop','field'],'ram',['ewe','horn','wool'],3,'A stallion is a male horse and a mare is a female horse; a ram is a male sheep and a ewe is a female sheep.'],
+ ['king',['queen','crown','castle'],'prince',['princess','frog','horse'],1,'The female of a king is a queen; the female of a prince is a princess.'],
+ ['chef',['kitchen','soup','hat'],'judge',['court','guilty','hammer'],2,'A chef works in a kitchen; a judge works in a court.'],
+ ['pilot',['cockpit','wings','sky'],'surgeon',['theatre','scalpel','mask'],3,'A pilot works in a cockpit; a surgeon works in an operating theatre.'],
+ ['hot',['cold','warm','pepper'],'wet',['dry','puddle','towel'],1,'Cold is the opposite of hot; dry is the opposite of wet.'],
+ ['early',['late','alarm','bird'],'full',['empty','plate','moon'],1,'Late is the opposite of early; empty is the opposite of full.'],
+ ['finger',['hand','glove','point'],'petal',['flower','pink','scent'],1,'A finger is part of a hand; a petal is part of a flower.'],
+ ['page',['book','read','number'],'brick',['wall','red','heavy'],2,'A page is part of a book; a brick is part of a wall.']];
+RULES.push({id:'word-analogy',week:2,from:'Word analogies (Q45–49)',title:'Word is to word, as word is to word',verbal:true,
+ make(lv){
+  const pool=WA.filter(q=>q[4]===lv),q=pick(pool.length?pool:WA),[A,o1,B,o2,,ex]=q;
+  const s1=shuffle([0,1,2]),s2=shuffle([0,1,2]);
+  return{mode:'pick',prompt:'Choose one word from each set of brackets to complete the sentence in the most sensible way.',
+    parts:[`<b>${A[0].toUpperCase()+A.slice(1)}</b> is to`,s1.map(i=>o1[i]),`as <b>${B}</b> is to`,s2.map(i=>o2[i]),''],
+    ans:[s1.indexOf(0),s2.indexOf(0)],
+    solution:ex?`<b>${o1[0]}</b> and <b>${o2[0]}</b>. ${ex}`:`<b>${o1[0]}</b> and <b>${o2[0]}</b>. ${o1[0][0].toUpperCase()+o1[0].slice(1)} means the same as ${A}, and ${o2[0]} means the same as ${B}. (${A[0].toUpperCase()+A.slice(1)} and ${B} are opposites.)`,
+    explain:'First work out how the two words in bold are linked. Then find the word that has EXACTLY the same link in each half. A word that is only connected to the bold word (like "race" for "fast") is a trap: you need the word that means the same, or that matches the link precisely. Both words must be right.'}
+ }});
+
+/* --- Compound words (watch for joins where the sound changes) --- */
+RULES.push({id:'compound-word',week:2,from:'Make a new word (Q55–59)',title:'Join two words to make a new word',verbal:true,
+ make(lv){
+  const pool=BANK.C.filter(c=>c[6]===lv),q=pick(pool.length?pool:BANK.C),[a,b,x1,x2,y1,y2,,snd]=q;
+  const l1=shuffle([a,x1,x2]),l2=shuffle([b,y1,y2]);
+  return{mode:'pick',prompt:'Choose a word from the first set, followed by a word from the second set, that join together to make a new word.',
+    parts:['',l1,'',l2,''],ans:[l1.indexOf(a),l2.indexOf(b)],
+    solution:`${a} + ${b} = <b>${a+b}</b>.`+(snd?` Notice that "${a+b}" doesn't SOUND like "${a}" and "${b}" said one after the other, which is why it is easy to miss.`:''),
+    explain:'Try joining each word in the first set to each word in the second set, and look at the SPELLING of the new word, not just the sound. Many answers sound different once joined (now + here = nowhere, car + pet = carpet, is + land = island).'}
+ }});
