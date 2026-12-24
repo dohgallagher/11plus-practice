@@ -47,7 +47,7 @@ const A1V={
  'black-white':{t:'Count the black shapes and the white shapes. There are always the same number of each (ignore the grey ones).'},
  'lines-sides':{t:'Count the straight lines crossing the picture. There are always as many lines as the shape has sides.'},
  'points-sides':{t:'Count the points on the star and the sides of the shape around it. They are always the same number.'}};
-RULES.push({id:'lines-points',same:['v'],week:1,from:'Most like the two (Q3)',title:'Count one thing = count another',
+RULES.push({id:'lines-points',boost:3,same:['v'],week:1,from:'Most like the two (Q3)',title:'Count one thing = count another',
  formats:['like2','like3','odd'],
  ctx:()=>({v:pick(Object.keys(A1V))}),
  explain:c=>A1V[c.v].t+' Colours, sizes and directions don\'t matter.',
@@ -96,7 +96,7 @@ function A1(v,ok){
 
 /* --- A2: inside shape's sides compared with outside shape's sides --- */
 const relTxt=d=>({'-1':'one fewer side','1':'one more side','-2':'two fewer sides','2':'two more sides','0':'the same number of sides'})[d];
-RULES.push({id:'one-fewer-side',same:['d'],week:1,from:'Most like the two (Q4)',title:'Inside shape vs outside shape: count the sides',
+RULES.push({id:'one-fewer-side',boost:3,same:['d'],week:1,from:'Most like the two (Q4)',title:'Inside shape vs outside shape: count the sides',
  formats:['like2','like3','odd'],
  ctx:()=>({d:pick([-1,-1,1,-2,2,0])}),
  explain:c=>`Count the sides of the outside shape and the inside shape. The inside shape always has ${relTxt(c.d).toUpperCase()} than the outside shape. Arrows and shading are just there to distract you.`,

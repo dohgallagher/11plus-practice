@@ -2,7 +2,7 @@
 // Usage: node build.js [--data-icon]   (needs @babel/core and @babel/preset-env)
 const fs=require('fs'),path=require('path'),babel=require(process.env.BABEL_CORE||'@babel/core');
 const d=__dirname,r=f=>fs.readFileSync(path.join(d,f),'utf8');
-const src='{\n//GEN-START\n'+r('shapes.js')+'\nconst BANK='+r('bank.json').trim()+';\n'+r('verbal.js')+'\n'+r('app.js')+'\n}';
+const src='{\n//GEN-START\n'+r('shapes.js')+'\n'+r('shapes3.js')+'\nconst BANK='+r('bank.json').trim()+';\n'+r('verbal.js')+'\n'+r('app.js')+'\n}';
 const out=babel.transformSync(src,{presets:[[process.env.BABEL_PRESET||'@babel/preset-env',{targets:{ios:'9'},modules:false}]],compact:false,comments:true,sourceType:'script'}).code;
 const icon=process.argv.includes('--data-icon')
   ?`<link rel="apple-touch-icon" href="data:image/png;base64,${fs.readFileSync(path.join(d,'icon.png')).toString('base64')}">`

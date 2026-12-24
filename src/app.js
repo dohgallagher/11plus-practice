@@ -3,8 +3,11 @@ const PROMPTS={
   like2:'Which shape on the right is most like the two shapes on the left?',
   like3:'Which shape on the right goes best with the three shapes on the left?',
   odd:'Which shape is the odd one out?',
+  series:'Which picture fills the gap in the sequence?',
   analogy:'The first shape changes into the second. Which shape does the third one change into in the same way?'};
 function buildQuestion(rule,format,force){
+  if(format==='series'){const q=rule.series(force);const opts=shuffle([Object.assign({},q.answer,{ok:true})].concat(q.wrongs));
+    return{rule,format,frames:q.frames,opts,explain:rule.explain(q),idea:q.idea}}
   if(format==='analogy'){const q=rule.analogy(force);const opts=shuffle([Object.assign({},q.answer,{ok:true})].concat(q.wrongs));
     return{rule,format,a:q.a,b:q.b,c:q.c,opts,explain:rule.explain(q),idea:q.idea}}
   const ctx=rule.ctx?rule.ctx():{},idea={};
@@ -42,12 +45,12 @@ function chooseRule(){
   const one=RULES.filter(r=>r.id===sel)[0];if(one)return{r:one};
   let pool=RULES.filter(inPool);
   if(pool.length>1)pool=pool.filter(r=>r.id!==last);
-  const w=pool.map(r=>{const s=stat(r.id),acc=(s.c+1)/(s.a+2);return(1+3*(1-acc))*(r.week===latestWeek?1.4:1)});
+  const w=pool.map(r=>{const s=stat(r.id),acc=(s.c+1)/(s.a+2);return(1+3*(1-acc))*(r.week===latestWeek||r.boost===latestWeek?1.4:1)});
   let x=Math.random()*w.reduce((p,q)=>p+q,0);
   for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return{r:pool[i]}}
   return{r:pool[pool.length-1]};
 }
-const chooseFormat=r=>r.verbal?'verbal':r.analogy?'analogy':(chance(.7)?r.formats[0]:pick(r.formats));
+const chooseFormat=r=>r.verbal?'verbal':r.series?'series':r.analogy?'analogy':(chance(.7)?r.formats[0]:pick(r.formats));
 const vKey=v=>v.stem?v.stem:JSON.stringify([v.parts[0],v.parts[2]].concat(v.parts[1].slice().sort(),v.parts[3].slice().sort()));
 function levelFor(r){const v=$('lvl').value;if(v!=='auto')return +v;return stat(r.id).lv||1}
 function adjustLevel(r,ok){if($('lvl').value!=='auto')return;const s=stat(r.id);s.lv=s.lv||1;
@@ -88,6 +91,7 @@ function render(again){
   }
   let stage='';
   if(q.format==='analogy')stage=`<div class="stage">${fig(q.a)}<span class="sym">→</span>${fig(q.b)}<span class="sym">:</span>${fig(q.c)}<span class="sym">→</span><div class="fig"><span class="qm">?</span></div></div>`;
+  else if(q.format==='series')stage=`<div class="stage series">${q.frames.map(f=>f?fig(f):'<div class="fig gap"><span class="qm">?</span></div>').join('')}</div>`;
   else if(q.ex)stage=`<div class="stage">${q.ex.map(fig).join('')}</div>`;
   $('qa').innerHTML=`${tagAgain}<div class="prompt">${PROMPTS[q.format]}</div>${stage}
    <div class="opts" id="opts">${q.opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}" aria-label="Option ${L[i]}">${fig(o.svg)}<b>${L[i]}</b></button>`).join('')}</div>
@@ -175,7 +179,7 @@ function confetti(n){
 }
 function drawProg(){
   const weeks=[];RULES.forEach(r=>{if(weeks.indexOf(r.week)<0)weeks.push(r.week)});weeks.sort((a,b)=>b-a);
-  $('pg').innerHTML=weeks.map(w=>`<div class="wk">Week ${w}${w===2?' · word and number puzzles':w===1?' · shape puzzles':''}</div>`+RULES.filter(r=>r.week===w).map(r=>{const s=stat(r.id),p=s.a?Math.round(100*s.c/s.a):0,m=medal(r);
+  $('pg').innerHTML=weeks.map(w=>`<div class="wk">Week ${w}${RULES.filter(r=>r.week===w).every(r=>r.verbal)?' · word and number puzzles':' · shape puzzles'}</div>`+RULES.filter(r=>r.week===w).map(r=>{const s=stat(r.id),p=s.a?Math.round(100*s.c/s.a):0,m=medal(r);
     return `<div class="pr"><span class="nm"><span class="md ${m.k}" title="${m.t}"></span>${r.title} <span class="hint">· ${m.t}${r.verbal&&s.lv?` · ${LEVEL_NAME[s.lv]}`:''}</span></span><span class="ct">${s.a?s.c+' / '+s.a:'new'}</span><span class="track"><i style="width:${p}%"></i></span></div>`}).join('')).join('');
   const got=stickersEarned();
   $('book').innerHTML=STICKERS.map((s,i)=>{const sp=s.indexOf(' ');return i<got?`<div class="stk"><span class="em">${s.slice(0,sp)}</span>${s.slice(sp+1)}</div>`:i===got?`<div class="stk lock"><span class="em">?</span>${PER_STICKER-meta.stars%PER_STICKER} ★ to go</div>`:''}).join('')+
