@@ -232,3 +232,22 @@ function C11(d,ok){
   out+=poly(ngon(m,c1[0],c1[1],15,rnd(0,TAU)),`fill="${K}" ${S(1.4)}`)+poly(ngon(s,c2[0],c2[1],17,rnd(0,TAU)),`fill="${blackFill==='both'?K:`url(#${id})`}" ${S(1.6)}`);
   if(extra)out+=`<circle cx="60" cy="${pick([34,86])}" r="7" fill="#fff" ${S(1.4)}/>`;
   return{svg:svg(out),why}}
+
+/* --- C12: two equal sticks standing exactly above the edges of the pot's foot (p63 Q6, answer d) --- */
+RULES.push({id:'pot-sticks',week:3,from:'Like the three (p63 Q6)',title:'Sticks: same length and lined up with the base',
+ formats:['like3','like2','odd'],
+ explain:()=>'Two things are always true about the sticks. 1) They are the SAME LENGTH. 2) Where each stick touches the rim, it is directly above one of the two upright lines at the edge of the pot\'s foot (imagine dropping a straight line down). The way the sticks lean, whether they cross, the size of the pot and the grey shading don\'t matter.',
+ fit:()=>C12(true),miss:()=>C12(false)});
+function C12(ok){
+  for(;;){const L=ri(16,30),R=ri(90,104),yt=ri(52,62),yb=yt+ri(22,30),inset=ri(6,12),fw=ri(18,34),fx=ri(L+inset+2,R-inset-fw-2),fy=yb+ri(9,13);
+    let b1=fx,b2=fx+fw;const len=ri(26,40);let l1=len,l2=len,why='Equal sticks, each above an edge of the foot.';
+    if(!ok){if(chance(.5)){l2=len+pick([-1,1])*ri(9,14);why='The two sticks are different lengths.'}
+      else{const sh=pick([-1,1])*ri(7,12);if(chance(.5))b1+=sh;else b2+=sh;why='One stick doesn\'t line up with the edge of the foot below it.'}}
+    const a1=rnd(-160,-20)*D,a2=rnd(-160,-20)*D,e1=[b1+l1*Math.cos(a1),yt+l1*Math.sin(a1)],e2=[b2+l2*Math.cos(a2),yt+l2*Math.sin(a2)];
+    if([e1,e2].some(p=>p[0]<4||p[0]>116||p[1]<4)||b1<L+3||b2>R-3||Math.abs(b1-b2)<10)continue;
+    const flip=chance(.5),X=x=>flip?120-x:x;
+    const pot=[[L,yt],[R,yt],[R-inset,yb],[fx+fw,yb],[fx+fw,fy],[fx,fy],[fx,yb],[L+inset,yb]].map(([x,y])=>[X(x),y]);
+    const shade=[[L,yt],[L+inset,yb],[R-inset,yb]].map(([x,y])=>[X(x),y]);
+    const out=poly(pot,`fill="#fff" ${S(2.2)}`)+poly(shade,`fill="${G}" ${S(1.4)}`)+poly(pot,`fill="none" ${S(2.2)}`)+
+      seg([X(b1),yt],[X(e1[0]),e1[1]],S(1.8))+seg([X(b2),yt],[X(e2[0]),e2[1]],S(1.8));
+    return{svg:svg(out),why}}}

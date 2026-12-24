@@ -1290,6 +1290,71 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       why
     };
   };
+  /* --- C12: two equal sticks standing exactly above the edges of the pot's foot (p63 Q6, answer d) --- */
+  var C12 = function C12(ok) {
+    var _loop0 = function _loop0() {
+        var L = ri(16, 30),
+          R = ri(90, 104),
+          yt = ri(52, 62),
+          yb = yt + ri(22, 30),
+          inset = ri(6, 12),
+          fw = ri(18, 34),
+          fx = ri(L + inset + 2, R - inset - fw - 2),
+          fy = yb + ri(9, 13);
+        var b1 = fx,
+          b2 = fx + fw;
+        var len = ri(26, 40);
+        var l1 = len,
+          l2 = len,
+          why = 'Equal sticks, each above an edge of the foot.';
+        if (!ok) {
+          if (chance(.5)) {
+            l2 = len + pick([-1, 1]) * ri(9, 14);
+            why = 'The two sticks are different lengths.';
+          } else {
+            var sh = pick([-1, 1]) * ri(7, 12);
+            if (chance(.5)) b1 += sh;else b2 += sh;
+            why = 'One stick doesn\'t line up with the edge of the foot below it.';
+          }
+        }
+        var a1 = rnd(-160, -20) * D,
+          a2 = rnd(-160, -20) * D,
+          e1 = [b1 + l1 * Math.cos(a1), yt + l1 * Math.sin(a1)],
+          e2 = [b2 + l2 * Math.cos(a2), yt + l2 * Math.sin(a2)];
+        if ([e1, e2].some(function (p) {
+          return p[0] < 4 || p[0] > 116 || p[1] < 4;
+        }) || b1 < L + 3 || b2 > R - 3 || Math.abs(b1 - b2) < 10) return 0; // continue
+        var flip = chance(.5),
+          X = function X(x) {
+            return flip ? 120 - x : x;
+          };
+        var pot = [[L, yt], [R, yt], [R - inset, yb], [fx + fw, yb], [fx + fw, fy], [fx, fy], [fx, yb], [L + inset, yb]].map(function (_ref31) {
+          var _ref32 = _slicedToArray(_ref31, 2),
+            x = _ref32[0],
+            y = _ref32[1];
+          return [X(x), y];
+        });
+        var shade = [[L, yt], [L + inset, yb], [R - inset, yb]].map(function (_ref33) {
+          var _ref34 = _slicedToArray(_ref33, 2),
+            x = _ref34[0],
+            y = _ref34[1];
+          return [X(x), y];
+        });
+        var out = poly(pot, "fill=\"#fff\" ".concat(S(2.2))) + poly(shade, "fill=\"".concat(G, "\" ").concat(S(1.4))) + poly(pot, "fill=\"none\" ".concat(S(2.2))) + seg([X(b1), yt], [X(e1[0]), e1[1]], S(1.8)) + seg([X(b2), yt], [X(e2[0]), e2[1]], S(1.8));
+        return {
+          v: {
+            svg: svg(out),
+            why
+          }
+        };
+      },
+      _ret8;
+    for (;;) {
+      _ret8 = _loop0();
+      if (_ret8 === 0) continue;
+      if (_ret8) return _ret8.v;
+    }
+  };
   var fresh = function fresh(id, pool, key) {
     var rec = REC[id] || (REC[id] = []);
     var p = pool.filter(function (q) {
@@ -1313,7 +1378,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     return kind[0] === '+' ? v + kind[1] : kind[0] === '-' ? v - kind[1] : kind[0] === 'x' ? v * kind[1] : kind[0] === 'g' ? v + kind[1] + i * kind[2] : v;
   };
   var interleaved = function interleaved(lv, pat) {
-    var _loop0 = function _loop0() {
+    var _loop1 = function _loop1() {
         var kinds = lv === 1 ? pick([[['+', ri(1, 5)], ['+', ri(2, 6)]], [['+', ri(2, 5)], ['c']], [['+', ri(2, 6)], ['-', ri(1, 3)]]]) : lv === 2 ? shuffle([['+', ri(2, 7)], pick([['-', ri(1, 4)], ['x', 2], ['+', ri(8, 12)], ['c']])]) : shuffle([pick([['x', 2], ['x', 3], ['g', 1, 1]]), pick([['-', ri(2, 6)], ['+', ri(3, 9)], ['g', 2, 2], ['x', 2]])]);
         if (kinds[0][0] === 'x' && kinds[1][0] === 'x') return 0; // continue
         var sig = kinds.map(function (k) {
@@ -1375,11 +1440,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           }
         };
       },
-      _ret8;
+      _ret9;
     for (var tries = 0;; tries++) {
-      _ret8 = _loop0();
-      if (_ret8 === 0) continue;
-      if (_ret8) return _ret8.v;
+      _ret9 = _loop1();
+      if (_ret9 === 0) continue;
+      if (_ret9) return _ret9.v;
     }
   };
   var otherSeq = function otherSeq(lv, t) {
@@ -1595,7 +1660,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     return sel === 'all' || sel === r.id || sel === 'shapes' && !r.verbal || sel === 'words' && r.verbal;
   };
   var chooseRule = function chooseRule() {
-    var _loop1 = function _loop1() {
+    var _loop10 = function _loop10() {
         if (retry[k].due <= sess.n) {
           var it = retry[k],
             r = RULES.filter(function (x) {
@@ -1610,10 +1675,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           };
         }
       },
-      _ret9;
+      _ret0;
     for (var k = 0; k < retry.length; k++) {
-      _ret9 = _loop1();
-      if (_ret9) return _ret9.v;
+      _ret0 = _loop10();
+      if (_ret0) return _ret0.v;
     }
     var sel = $('pick').value;
     var one = RULES.filter(function (r) {
@@ -3276,6 +3341,22 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     },
     miss: function miss(c) {
       return C11(c.d, false);
+    }
+  });
+  RULES.push({
+    id: 'pot-sticks',
+    week: 3,
+    from: 'Like the three (p63 Q6)',
+    title: 'Sticks: same length and lined up with the base',
+    formats: ['like3', 'like2', 'odd'],
+    explain: function explain() {
+      return 'Two things are always true about the sticks. 1) They are the SAME LENGTH. 2) Where each stick touches the rim, it is directly above one of the two upright lines at the edge of the pot\'s foot (imagine dropping a straight line down). The way the sticks lean, whether they cross, the size of the pot and the grey shading don\'t matter.';
+    },
+    fit: function fit() {
+      return C12(true);
+    },
+    miss: function miss() {
+      return C12(false);
     }
   });
   var BANK = {
