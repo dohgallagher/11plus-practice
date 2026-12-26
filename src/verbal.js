@@ -25,21 +25,21 @@ RULES.push({id:'letter-bridge',week:2,from:'Missing letter (Q3–5)',title:'One 
  }});
 
 /* --- Number sequences (focus: two sequences taking turns) --- */
-function seqStep(kind,v,i){return kind[0]==='+'?v+kind[1]:kind[0]==='-'?v-kind[1]:kind[0]==='x'?v*kind[1]:kind[0]==='g'?v+kind[1]+i*kind[2]:v}
-const stepTxt=k=>k[0]==='+'?`add ${k[1]}`:k[0]==='-'?`take away ${k[1]}`:k[0]==='x'?`multiply by ${k[1]}`:k[0]==='c'?'stays the same':`add ${k[1]}, then ${k[1]+k[2]}, then ${k[1]+2*k[2]}…`;
+function seqStep(kind,v,i){return kind[0]==='+'?v+kind[1]:kind[0]==='-'?v-kind[1]:kind[0]==='x'?v*kind[1]:kind[0]==='h'?v/2:kind[0]==='g'?v+kind[1]+i*kind[2]:v}
+const stepTxt=k=>k[0]==='+'?`add ${k[1]}`:k[0]==='-'?`take away ${k[1]}`:k[0]==='x'?`multiply by ${k[1]}`:k[0]==='h'?'halve each time':k[0]==='c'?'stays the same':k[0]==='g'&&k[1]<0?`take away ${-k[1]}, then ${-k[1]-k[2]}, then ${-k[1]-2*k[2]}…`:`add ${k[1]}, then ${k[1]+k[2]}, then ${k[1]+2*k[2]}…`;
 function interleaved(lv,pat){
   for(let tries=0;;tries++){
     const kinds=lv===1?pick([[['+',ri(1,5)],['+',ri(2,6)]],[['+',ri(2,5)],['c']],[['+',ri(2,6)],['-',ri(1,3)]]])
-      :lv===2?shuffle([['+',ri(2,7)],pick([['-',ri(1,4)],['x',2],['+',ri(8,12)],['c']])])
-      :shuffle([pick([['x',2],['x',3],['g',1,1]]),pick([['-',ri(2,6)],['+',ri(3,9)],['g',2,2],['x',2]])]);
+      :lv===2?shuffle([pick([['+',ri(2,7)],['h']]),pick([['-',ri(1,4)],['x',2],['+',ri(8,12)],['c'],['g',-ri(2,4),-ri(1,3)]])])
+      :shuffle([pick([['x',2],['x',3],['g',1,1],['h']]),pick([['-',ri(2,6)],['+',ri(3,9)],['g',2,2],['x',2],['g',-ri(2,4),-ri(2,3)]])]);
     if(kinds[0][0]==='x'&&kinds[1][0]==='x')continue;
     const sig=kinds.map(k=>k[0]).sort().join('');if(pat&&pat.sig!==sig&&tries<400)continue;
     const st=[ri(1,lv===3?6:12),ri(1,lv===3?20:15)];
-    kinds.forEach((k,j)=>{if(k[0]==='-')st[j]+=ri(20,35);if(k[0]==='c')st[j]=ri(10,50)});
+    kinds.forEach((k,j)=>{if(k[0]==='-')st[j]+=ri(20,35);if(k[0]==='c')st[j]=ri(10,50);if(k[0]==='h')st[j]=pick([1,3,5])*32;if(k[0]==='g'&&k[1]<0)st[j]=ri(30,50)});
     const n=ri(6,8),terms=[],sub=[[st[0]],[st[1]]];
     while(sub[0].length+sub[1].length<n+1){for(let j=0;j<2;j++){const s=sub[j];s.push(seqStep(kinds[j],s[s.length-1],s.length-1))}}
     for(let i=0;i<n+1;i++)terms.push(sub[i%2][Math.floor(i/2)]);
-    if(terms.some(t=>t<0||t>400)||new Set(terms).size<4)continue;
+    if(terms.some(t=>t<0||t>400||t%1!==0)||new Set(terms).size<4)continue;
     // From medium up, sometimes the gap is in the middle rather than at the end
     const simple=kinds.every(k=>k[0]!=='g');
     let gap=pat&&pat.mid!=null?(pat.mid&&simple?ri(3,n-1):n):lv>=2&&simple&&chance(.35)?ri(3,n-1):n;
@@ -65,6 +65,7 @@ function otherSeq1(lv,force){
   if(t==='grow2'){const a=ri(1,5);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]+i*i);sol='The gaps are square numbers: 1, 4, 9, 16, 25… so next add 36.'}
   if(t==='square'){const off=pick([0,1,-1,2,3]),st=ri(1,3);s=[0,1,2,3,4,5,6].map(n=>(n+st)*(n+st)+off);sol=`These are the square numbers${off?` ${off>0?'plus':'minus'} ${Math.abs(off)}`:''}: ${st}×${st}, ${st+1}×${st+1}, ${st+2}×${st+2}…`}
   if(t==='tri'){const st=ri(0,3),off=pick([0,0,1,2,5]),T=[1,3,6,10,15,21,28,36,45,55].map(v=>v+off);s=T.slice(st,st+7);sol=`The gaps grow by one each time: +${st+2}, +${st+3}, +${st+4}… (triangle numbers${off?` plus ${off}`:''}).`}
+  if(t==='revfib'){const a=ri(1,5),b=ri(a+1,a+6),f=[a,b];for(let i=2;i<8;i++)f.push(f[i-1]+f[i-2]);s=f.reverse().slice(0,7);sol='Each number is the one TWO before it MINUS the one just before it (a Fibonacci sequence running backwards): '+s[0]+' − '+s[1]+' = '+s[2]+', and so on.'}
   if(t==='fib'){const a=ri(1,6),b=ri(2,10);s=[a,b];for(let i=2;i<7;i++)s.push(s[i-1]+s[i-2]);sol='Each number is the two before it added together.'}
   if(t==='mulinc'){const a=ri(1,4);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]*i);sol='Multiply by 1, then 2, then 3, then 4… each time.'}
   if(t==='double'){const a=ri(1,5);s=[a];for(let i=1;i<6;i++)s.push(s[i-1]*2);sol='Double the number each time.'}
@@ -75,11 +76,11 @@ function otherSeq1(lv,force){
 }
 RULES.push({id:'number-sequence',week:2,from:'Number sequences (Q19–24)',title:'Number sequences, especially two taking turns',verbal:true,
  make(lv,force){
-  const q=force?(force.kind==='int'?interleaved(lv,force):otherSeq(lv,force.t)):chance(.55)?interleaved(lv):otherSeq(lv);
+  const roll=Math.random(),q=force?(force.kind==='int'?interleaved(lv,force):otherSeq(lv,force.t)):roll<.5?interleaved(lv):roll<.75?otherSeq(lv,lv===1?'fib':pick(['fib','revfib'])):otherSeq(lv);
   return{idea:q.idea,mode:'input',inputmode:'numeric',maxlength:5,
     prompt:q.mid?'Find the missing number in the sequence.':'Find the number that continues the sequence in the best way.',
     stem:`<span class="w seq">${q.shown.join(', ')}</span>`,answer:String(q.ans),solution:q.solution,
-    explain:'Write the gaps between the numbers underneath. If the gaps make no pattern, look at every OTHER number: often there are two separate sequences taking turns (1st, 3rd, 5th… and 2nd, 4th, 6th…). Then work out which of the two the next number belongs to.'}
+    explain:'Write the gaps between the numbers underneath. If the gaps look like the numbers themselves, try adding (or taking away) the two numbers before: that is a Fibonacci-type sequence. If the gaps make no pattern, look at every OTHER number: often there are two separate sequences taking turns (1st, 3rd, 5th… and 2nd, 4th, 6th…). Then work out which of the two the next number belongs to.'}
  }});
 
 /* --- Word analogies with two brackets ---

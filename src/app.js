@@ -82,7 +82,7 @@ function render(again){
   const q=cur,tagAgain=again?`<div class="again">↻ Same idea as one you missed a moment ago</div>`:'';
   if(q.format==='verbal'){
     const v=q.v;let body;
-    if(v.mode==='input')body=`<div class="vq">${v.stem}<div><input id="ans" class="ans" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="${v.maxlength}" ${v.inputmode==='numeric'?'inputmode="numeric" pattern="[0-9]*"':''} aria-label="Your answer"><button class="btn" id="chk" type="button">Check</button></div></div>`;
+    if(v.mode==='input')body=`<div class="vq">${v.stem}<div><input id="ans" class="ans${v.upper?' up':''}${v.wide?' wide':''}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="${v.maxlength}" ${v.inputmode==='numeric'?'inputmode="numeric" pattern="[0-9]*"':''} aria-label="Your answer"><button class="btn" id="chk" type="button">Check</button></div></div>`;
     else{const g=(ws,gi)=>`<span class="grp">(${ws.map((w,i)=>`<button class="wb" type="button" data-g="${gi}" data-i="${i}">${w}</button>`).join('')})</span>`;
       body=`<div class="vq">${v.parts[0]} ${g(v.parts[1],0)} ${v.parts[2]} ${g(v.parts[3],1)} ${v.parts[4]}<div><button class="btn" id="chk" type="button" disabled>Check</button></div></div>`}
     $('qa').innerHTML=`${tagAgain}<div class="prompt">${v.prompt}</div>${body}<div id="fb"></div>`;
