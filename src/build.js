@@ -7,7 +7,8 @@ const out=babel.transformSync(src,{presets:[[process.env.BABEL_PRESET||'@babel/p
 const icon=process.argv.includes('--data-icon')
   ?`<link rel="apple-touch-icon" href="data:image/png;base64,${fs.readFileSync(path.join(d,'icon.png')).toString('base64')}">`
   :'<link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png">';
-const page=r('page.html').replace('%ICON%',icon).replace('%SCRIPT%',()=>out);
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'],dt=new Date(),stamp=dt.getDate()+' '+M[dt.getMonth()]+' '+dt.getFullYear();
+const page=r('page.html').replace('%UPDATED%',stamp).replace('%ICON%',icon).replace('%SCRIPT%',()=>out);
 fs.writeFileSync(process.argv[3]||path.join(d,'..','index.html'),page);
 if(process.env.MODERN_OUT)fs.writeFileSync(process.env.MODERN_OUT,src);
 console.log('built',page.length,'bytes');
